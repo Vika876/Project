@@ -87,7 +87,8 @@ export function sameOrigin(req, res, next) {
   if (!origin) return next(); // не-браузерные клиенты
   try {
     const host = new URL(origin).host;
-    if (host === req.headers.host || host === new URL(config.baseUrl).host) return next();
+    const fwd = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    if (host === req.headers.host || host === fwd || host === new URL(config.baseUrl).host) return next();
   } catch {}
   res.status(403).json({ error: 'בקשה מאתר חיצוני נדחתה' });
 }
