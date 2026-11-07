@@ -240,7 +240,7 @@ app.delete('/api/hooks/:id', requireUser, (req, res) => {
 // ---------- ИИ-агенты ----------
 const cleanFields = (b) => {
   const f = {};
-  for (const k of ['expert', 'audience', 'result', 'pain', 'keyword', 'magnet', 'notes']) f[k] = String(b?.[k] || '').trim().slice(0, 300);
+  for (const k of ['expert', 'audience', 'result', 'pain', 'keyword', 'magnet', 'notes', 'examples']) f[k] = String(b?.[k] || '').trim().slice(0, k === 'examples' ? 1500 : 300);
   return f;
 };
 

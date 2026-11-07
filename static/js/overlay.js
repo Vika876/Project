@@ -62,14 +62,17 @@ function roundRect(ctx, x, y, w, h, r) {
 /** Рисует хук на canvas (по умолчанию 1080×1920, прозрачный фон). */
 export function drawOverlay(canvas, text, opts = {}) {
   const o = { ...DEFAULT_STYLE, ...opts };
-  const st = STYLES[o.style] || STYLES.white;
+  // style: 'custom' — свой стиль из раздела «השראה»: цвета, обводка, позиция и размер
+  const st = o.style === 'custom'
+    ? { box: o.box || null, color: o.color || '#ffffff', stroke: o.stroke ? (o.strokeColor || '#000000') : null }
+    : STYLES[o.style] || STYLES.white;
   const font = FONTS[o.font] || FONTS.heebo;
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, W, H);
 
-  let size = SIZES[o.size] || SIZES.m;
+  let size = Number(o.sizePx) || SIZES[o.size] || SIZES.m;
   const maxWidth = W * 0.8;
   let lines;
   // если текст слишком длинный — уменьшаем шрифт, чтобы влезло максимум 7 строк
@@ -85,7 +88,8 @@ export function drawOverlay(canvas, text, opts = {}) {
   const blockH = lines.length * lineH;
   // безопасные зоны Reels: сверху ~ 250px, снизу ~ 420px под интерфейс Instagram
   let top;
-  if (o.position === 'center') top = (H - blockH) / 2;
+  if (typeof o.posY === 'number') top = Math.min(Math.max(o.posY * H - blockH / 2, 220), H - 420 - blockH);
+  else if (o.position === 'center') top = (H - blockH) / 2;
   else if (o.position === 'bottom') top = H - 470 - blockH;
   else top = 300;
 
@@ -103,7 +107,7 @@ export function drawOverlay(canvas, text, opts = {}) {
       const w = widths[i] + padX * 2;
       const x = cx - w / 2;
       const y = top + i * lineH - 2;
-      roundRect(ctx, x, y, w, lineH + 4, Math.round(size * 0.28));
+      roundRect(ctx, x, y, w, lineH + 4, Math.round(size * (typeof o.radius === 'number' ? o.radius : 0.28)));
       ctx.fill();
     });
   }

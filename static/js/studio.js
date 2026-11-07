@@ -5,6 +5,7 @@ import { copyablePrompt } from './prompts.js';
 import { SITE } from './config.js';
 import { checkSupport, inspectVideo, renderReel, runQueue } from './engine.js';
 import { crc32, makeZip } from './zipper.js';
+import { analyzeRegion } from './stylepick.js';
 
 window.__studioReady = true;
 
@@ -53,31 +54,37 @@ function download(blob, name) {
 }
 const slug = (s) => s.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40) || 'reel';
 
-// ---------- IndexedDB для видео ----------
-const idb = (() => {
+// ---------- IndexedDB: видео и скриншоты-примеры ----------
+const dbOpen = (() => {
   let dbp;
-  const open = () => (dbp ||= new Promise((res, rej) => {
-    const r = indexedDB.open('reels-mehonit', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('videos', { keyPath: 'id' });
+  return () => (dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('reels-mehonit', 2);
+    r.onupgradeneeded = () => {
+      for (const name of ['videos', 'refs']) if (!r.result.objectStoreNames.contains(name)) r.result.createObjectStore(name, { keyPath: 'id' });
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   }));
+})();
+function makeStore(name) {
   const tx = async (mode, fn) => {
-    const db = await open();
+    const db = await dbOpen();
     return new Promise((res, rej) => {
-      const t = db.transaction('videos', mode);
-      const out = fn(t.objectStore('videos'));
+      const t = db.transaction(name, mode);
+      const out = fn(t.objectStore(name));
       t.oncomplete = () => res(out?.result);
       t.onerror = () => rej(t.error);
       t.onabort = () => rej(t.error);
     });
   };
   return {
-    all: () => tx('readonly', (s) => s.getAll()).catch(() => []),
-    put: (v) => tx('readwrite', (s) => s.put(v)),
-    del: (id) => tx('readwrite', (s) => s.delete(id)).catch(() => {}),
+    all: () => tx('readonly', (st) => st.getAll()).catch(() => []),
+    put: (v) => tx('readwrite', (st) => st.put(v)),
+    del: (id) => tx('readwrite', (st) => st.delete(id)).catch(() => {}),
   };
-})();
+}
+const idb = makeStore('videos');
+const refDb = makeStore('refs');
 
 // ---------- состояние ----------
 const S = {
@@ -103,6 +110,7 @@ function showTab(name) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
   if (name === 'machine') drawPreview();
+  if (name === 'inspo' && typeof drawInspo === 'function') drawInspo();
   history.replaceState(null, '', `#${name}`);
 }
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -263,7 +271,8 @@ function drawPreview() {
 
 function openStyle() {
   modal($('styleTpl').innerHTML);
-  $('stStyle').innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  $('stStyle').innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')
+    + (S.style.style === 'custom' ? '<option value="custom">✧ הסגנון שלי (מהשראה)</option>' : '');
   $('stFont').innerHTML = Object.entries(FONTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
   $('stStyle').value = S.style.style;
   $('stFont').value = S.style.font in FONTS ? S.style.font : 'heebo';
@@ -273,8 +282,13 @@ function openStyle() {
   $('clipVal').textContent = S.clipSeconds;
   $('audio').checked = S.audio;
   document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === S.mode));
-  const onStyle = () => {
-    S.style = { ...S.style, style: $('stStyle').value, font: $('stFont').value, size: $('stSize').value, position: $('stPos').value };
+  const onStyle = (e) => {
+    const next = { ...S.style, style: $('stStyle').value, font: $('stFont').value, size: $('stSize').value, position: $('stPos').value };
+    // ручной выбор отменяет соответствующие параметры своего стиля
+    if (next.style !== 'custom') ['box', 'color', 'stroke', 'strokeColor', 'posY', 'sizePx'].forEach((k) => delete next[k]);
+    if (e?.target.id === 'stPos') delete next.posY;
+    if (e?.target.id === 'stSize') delete next.sizePx;
+    S.style = next;
     store.set('style', S.style);
     drawPreview();
   };
@@ -516,14 +530,14 @@ window.addEventListener('beforeunload', (e) => {
 // ---------- вкладка «Хуки» ----------
 function getFields() {
   const f = {};
-  document.querySelectorAll('#genForm [data-f]').forEach((el) => (f[el.dataset.f] = el.value.trim()));
+  document.querySelectorAll('[data-f]').forEach((el) => (f[el.dataset.f] = el.value.trim()));
   return f;
 }
 function loadFields() {
   const f = store.get('fields', {});
-  document.querySelectorAll('#genForm [data-f]').forEach((el) => (el.value = f[el.dataset.f] || ''));
+  document.querySelectorAll('[data-f]').forEach((el) => (el.value = f[el.dataset.f] || ''));
 }
-$('genForm').addEventListener('input', () => store.set('fields', getFields()));
+document.addEventListener('input', (e) => { if (e.target.dataset?.f) store.set('fields', getFields()); });
 
 function renderGen() {
   $('genOut').hidden = !S.gen.length;
@@ -634,7 +648,7 @@ let capOrder = [];
 document.querySelectorAll('[data-open-ai]').forEach((b) => b.addEventListener('click', async () => {
   const kind = b.dataset.kind;
   const f = getFields();
-  if (kind === 'hooks' && !f.result && !f.pain && !f.notes) return toast('ספרו קודם על הנישה: מה הקהל רוצה או הכאב', true);
+  if (kind === 'hooks' && !f.result && !f.pain && !f.notes && !f.examples) return toast('ספרו קודם על הנישה: מה הקהל רוצה או הכאב', true);
   const fields = { ...f };
   if (kind === 'captions') {
     capOrder = (noCaption().length ? noCaption() : S.hooks).slice(0, 30);
@@ -680,6 +694,186 @@ $('capPasteBtn').onclick = () => {
   $('capPasteBox').hidden = true;
 };
 
+// ---------- השראה: стиль текста по скриншоту ----------
+const I = { refs: [], current: null, style: null, myStyles: store.get('myStyles', []) };
+
+function inspoStyle() {
+  return I.style || { style: 'custom', box: '#ffffff', color: '#111111', stroke: false, font: 'heebo', sizePx: 68, posY: 0.22 };
+}
+const posLabel = (p) => (p < 0.36 ? 'למעלה' : p > 0.64 ? 'למטה' : 'באמצע');
+
+function syncInspoControls() {
+  const st = inspoStyle();
+  $('isBox').value = st.box || '#ffffff';
+  $('isNoBox').checked = !st.box;
+  $('isColor').value = st.color || '#ffffff';
+  $('isStroke').checked = Boolean(st.stroke);
+  $('isFont').value = st.font in FONTS ? st.font : 'heebo';
+  $('isSize').value = st.sizePx || 68;
+  $('isSizeVal').textContent = st.sizePx || 68;
+  $('isPos').value = Math.round((st.posY ?? 0.22) * 100);
+  $('isPosVal').textContent = posLabel(st.posY ?? 0.22);
+}
+function readInspoControls() {
+  I.style = {
+    style: 'custom',
+    box: $('isNoBox').checked ? null : $('isBox').value,
+    color: $('isColor').value,
+    stroke: $('isStroke').checked,
+    strokeColor: inspoStyle().strokeColor || '#000000',
+    font: $('isFont').value,
+    sizePx: Number($('isSize').value),
+    posY: Number($('isPos').value) / 100,
+  };
+  $('isSizeVal').textContent = I.style.sizePx;
+  $('isPosVal').textContent = posLabel(I.style.posY);
+  drawInspo();
+}
+function drawInspo() {
+  const text = $('isText').value.trim() || selectedHooks()[0]?.text || 'ככה ייראה ההוק שלכם';
+  drawOverlay($('inspoCanvas'), text, inspoStyle());
+  // фон превью — ваш собственный кадр, а не скриншот-пример (чтобы не путались два текста)
+  const bg = S.videos.find((v) => S.selClips.has(v.id))?.thumb || S.videos[0]?.thumb;
+  if (bg) $('inspoBg').src = bg;
+  else $('inspoBg').removeAttribute('src');
+}
+['isBox', 'isColor', 'isNoBox', 'isStroke', 'isFont', 'isSize', 'isPos'].forEach((id) => $(id).addEventListener('input', readInspoControls));
+$('isText').addEventListener('input', drawInspo);
+
+// список скриншотов
+function renderRefs() {
+  $('refList').innerHTML = I.refs.map((r) => `<button class="${I.current?.id === r.id ? 'on' : ''}" data-ref="${r.id}" style="background-image:url('${r.url}')" aria-label="דוגמה"><i data-delref="${r.id}">✕</i></button>`).join('');
+}
+async function loadRefs() {
+  const rows = await refDb.all();
+  rows.sort((a, b) => b.created - a.created);
+  I.refs = rows.map((r) => ({ ...r, url: URL.createObjectURL(r.blob) }));
+  renderRefs();
+}
+$('refInput').addEventListener('change', async (e) => {
+  for (const f of e.target.files) {
+    if (!f.type.startsWith('image/')) continue;
+    const r = { id: uid(), blob: f, created: Date.now() };
+    refDb.put(r).catch(() => {});
+    I.refs.unshift({ ...r, url: URL.createObjectURL(f) });
+  }
+  e.target.value = '';
+  renderRefs();
+  if (I.refs[0]) openRef(I.refs[0].id);
+});
+$('refList').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-delref]');
+  if (del) {
+    e.stopPropagation();
+    refDb.del(del.dataset.delref);
+    I.refs = I.refs.filter((r) => r.id !== del.dataset.delref);
+    if (I.current?.id === del.dataset.delref) { I.current = null; $('refEditor').hidden = true; }
+    return renderRefs();
+  }
+  const b = e.target.closest('[data-ref]');
+  if (b) openRef(b.dataset.ref);
+});
+function openRef(id) {
+  I.current = I.refs.find((r) => r.id === id);
+  if (!I.current) return;
+  $('refEditor').hidden = false;
+  $('refSel').hidden = true;
+  $('refImg').src = I.current.url;
+  $('refHint').textContent = 'גררו מסגרת סביב הטקסט בתמונה ✍';
+  renderRefs();
+  drawInspo();
+}
+
+// рамка вокруг текста (мышь и палец)
+let dragStart = null;
+const stage = $('refStage');
+function stagePoint(e) {
+  const r = stage.getBoundingClientRect();
+  return { x: Math.min(Math.max(e.clientX - r.left, 0), r.width), y: Math.min(Math.max(e.clientY - r.top, 0), r.height), r };
+}
+stage.addEventListener('pointerdown', (e) => {
+  if (!I.current) return;
+  stage.setPointerCapture(e.pointerId);
+  dragStart = stagePoint(e);
+  Object.assign($('refSel').style, { left: `${dragStart.x}px`, top: `${dragStart.y}px`, width: '0px', height: '0px' });
+  $('refSel').hidden = false;
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!dragStart) return;
+  const p = stagePoint(e);
+  Object.assign($('refSel').style, {
+    left: `${Math.min(p.x, dragStart.x)}px`, top: `${Math.min(p.y, dragStart.y)}px`,
+    width: `${Math.abs(p.x - dragStart.x)}px`, height: `${Math.abs(p.y - dragStart.y)}px`,
+  });
+});
+stage.addEventListener('pointerup', (e) => {
+  if (!dragStart) return;
+  const p = stagePoint(e);
+  const a = dragStart;
+  dragStart = null;
+  const w = Math.abs(p.x - a.x);
+  const h = Math.abs(p.y - a.y);
+  if (w < 12 || h < 8) { $('refSel').hidden = true; return; }
+  const img = $('refImg');
+  const k = img.naturalWidth / a.r.width;
+  const rect = { x: Math.min(p.x, a.x) * k, y: Math.min(p.y, a.y) * k, w: w * k, h: h * k };
+  const st = analyzeRegion(img, rect, { width: img.naturalWidth, height: img.naturalHeight });
+  I.style = { ...st, font: inspoStyle().font || 'heebo' };
+  syncInspoControls();
+  drawInspo();
+  $('refHint').textContent = `זיהינו: ${st.box ? 'טקסט על רקע' : 'טקסט בלי רקע'}, ${st.lines} ${st.lines === 1 ? 'שורה' : 'שורות'}. אפשר לדייק בצד.`;
+});
+
+// применить / сохранить
+function applyStyle(st) {
+  S.style = { ...S.style, ...st, style: 'custom' };
+  store.set('style', S.style);
+  drawPreview();
+}
+$('isUse').onclick = () => { applyStyle(inspoStyle()); toast('הסגנון הוחל — כל הרילסים הבאים ייערכו כך'); };
+$('isSave').onclick = () => {
+  const st = inspoStyle();
+  I.myStyles.unshift({ id: uid(), name: `סגנון ${I.myStyles.length + 1}`, style: st });
+  I.myStyles = I.myStyles.slice(0, 12);
+  store.set('myStyles', I.myStyles);
+  renderMyStyles();
+  toast('נשמר בסגנונות שלי');
+};
+function renderMyStyles() {
+  $('myStyles').innerHTML = I.myStyles.map((m) => `<button class="style-chip" data-style="${m.id}"><canvas width="1080" height="1920"></canvas>${esc(m.name)}<span class="x" data-delstyle="${m.id}">✕</span></button>`).join('');
+  $('myStyles').querySelectorAll('[data-style]').forEach((el) => {
+    const m = I.myStyles.find((x) => x.id === el.dataset.style);
+    drawOverlay(el.querySelector('canvas'), 'אבג דהו', { ...m.style, sizePx: Math.max(m.style.sizePx || 68, 90) });
+  });
+}
+$('myStyles').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-delstyle]');
+  if (del) {
+    e.stopPropagation();
+    I.myStyles = I.myStyles.filter((m) => m.id !== del.dataset.delstyle);
+    store.set('myStyles', I.myStyles);
+    return renderMyStyles();
+  }
+  const b = e.target.closest('[data-style]');
+  if (!b) return;
+  const m = I.myStyles.find((x) => x.id === b.dataset.style);
+  I.style = { ...m.style };
+  syncInspoControls();
+  drawInspo();
+  applyStyle(m.style);
+  toast(`"${m.name}" הוחל על הרילסים`);
+});
+$('goPaste').onclick = () => { showTab('hooks'); setTimeout(() => $('aiPaste').focus(), 100); };
+
+function initInspo() {
+  $('isFont').innerHTML = Object.entries(FONTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  if (S.style.style === 'custom') I.style = { ...S.style };
+  syncInspoControls();
+  renderMyStyles();
+  loadRefs();
+  ensureFonts().then(drawInspo);
+}
+
 // ---------- старт ----------
 (async function init() {
   document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = SITE.brand));
@@ -688,6 +882,7 @@ $('capPasteBtn').onclick = () => {
   document.querySelector('.s-logo').innerHTML = `${esc(w1)} <b>${esc(rest.join(' '))}</b>`;
   updateFormula();
   loadFields();
+  initInspo();
   renderHooksAll();
   renderResults();
   S.supported = await checkSupport();
@@ -695,5 +890,5 @@ $('capPasteBtn').onclick = () => {
   await loadLibrary();
   ensureFonts().then(drawPreview);
   const tab = location.hash.slice(1);
-  showTab(tab === 'hooks' ? 'hooks' : 'machine');
+  showTab(['hooks', 'inspo'].includes(tab) ? tab : 'machine');
 })();

@@ -25,6 +25,7 @@
   <nav class="s-tabs" id="tabs">
     <button data-tab="machine" class="on">⚙ המכונה</button>
     <button data-tab="hooks">✎ הוקים</button>
+    <button data-tab="inspo">✧ השראה</button>
   </nav>
   <div class="s-stats">
     <div><b id="stHooks">0</b><span>הוקים</span></div>
@@ -160,6 +161,66 @@
           <button class="btn small wide" id="capPasteBtn">שמירת הכיתובים</button>
         </div>
         <div class="list editable" id="myHooks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- השראה -->
+  <section data-panel="inspo" hidden>
+    <div class="inspo-grid">
+      <div class="s-card">
+        <div class="s-card-head"><div><h2>סגנון טקסט מדוגמה</h2><small>צילום מסך של רילס שאהבתם</small></div></div>
+        <p class="hint">העלו צילום מסך וסמנו עליו את הטקסט במסגרת — נזהה את הצבעים, המיקום והגודל ונכין סגנון זהה לרילסים שלכם.</p>
+        <label class="drop s-drop" id="refDrop">
+          <input type="file" id="refInput" class="file-cover" accept="image/*" multiple aria-label="העלאת צילום מסך">
+          <b>+ הוספת צילום מסך</b><span>תמונה מהגלריה · נשמרת רק בדפדפן שלכם</span>
+        </label>
+        <div class="ref-list" id="refList"></div>
+        <div class="ref-editor" id="refEditor" hidden>
+          <div class="ref-stage" id="refStage">
+            <img id="refImg" alt="הדוגמה שלכם" draggable="false">
+            <div class="ref-sel" id="refSel" hidden></div>
+          </div>
+          <p class="hint center" id="refHint">גררו מסגרת סביב הטקסט בתמונה ✍</p>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-head"><div><h2>ככה זה ייראה אצלכם</h2><small>אפשר לדייק ידנית</small></div></div>
+        <div class="inspo-compare">
+          <div class="phone-prev"><img id="inspoBg" alt=""><canvas id="inspoCanvas"></canvas></div>
+          <div class="inspo-controls">
+            <div><label for="isText">טקסט לדוגמה</label><input id="isText" value="ככה ייראה ההוק שלכם על הסרטון 👇"></div>
+            <div class="row2c">
+              <div><label for="isBox">צבע הרקע</label><input type="color" id="isBox" value="#ffffff"></div>
+              <div><label for="isColor">צבע הטקסט</label><input type="color" id="isColor" value="#111111"></div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="isNoBox"> בלי רקע מאחורי הטקסט</label>
+            <label class="toggle"><input type="checkbox" id="isStroke"> קו מתאר לטקסט</label>
+            <div><label for="isFont">גופן</label><select id="isFont"></select></div>
+            <div><label for="isSize">גודל: <b id="isSizeVal">68</b></label><input type="range" id="isSize" min="36" max="110" value="68"></div>
+            <div><label for="isPos">מיקום: <b id="isPosVal">למעלה</b></label><input type="range" id="isPos" min="10" max="90" value="22"></div>
+            <div class="gen-actions">
+              <button class="btn" id="isUse">להשתמש בסגנון הזה</button>
+              <button class="btn ghost" id="isSave">שמירה בסגנונות שלי</button>
+            </div>
+          </div>
+        </div>
+        <div class="my-styles">
+          <b>הסגנונות שלי</b>
+          <div id="myStyles" class="style-chips"></div>
+        </div>
+      </div>
+
+      <div class="s-card inspo-wide">
+        <div class="s-card-head"><div><h2>הוקים שראיתם ואהבתם</h2><small>דוגמאות לסוכן ה-AI</small></div></div>
+        <p class="hint">הדביקו הוקים מרילסים שתפסו אתכם (כל אחד בשורה). הסוכן יכתוב הוקים חדשים לנישה שלכם במבנה ובסגנון דומים — בלי להעתיק.</p>
+        <textarea data-f="examples" id="examples" rows="4" placeholder="לדוגמה: אף אחד לא מספר לכם את זה על…"></textarea>
+        <div class="gen-actions">
+          <button class="btn small" data-open-ai="chatgpt" data-kind="hooks">פתיחה ב-ChatGPT</button>
+          <button class="btn small" data-open-ai="claude" data-kind="hooks">פתיחה ב-Claude</button>
+          <button class="btn small ghost" id="goPaste">להדבקת התשובה ←</button>
+        </div>
       </div>
     </div>
   </section>

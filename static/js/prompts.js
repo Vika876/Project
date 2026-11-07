@@ -31,6 +31,7 @@ function brief(f) {
     f.keyword && `מילת קוד לתגובות: ${f.keyword}`,
     f.magnet && `מה נשלח למי שכותב את מילת הקוד: ${f.magnet}`,
     f.notes && `מידע נוסף: ${f.notes}`,
+    f.examples && `הוקים שראיתי ואהבתי — כתבו במבנה ובסגנון דומים, מותאמים לנישה שלי, בלי להעתיק אותם:\n${f.examples}`,
   ].filter(Boolean);
   return lines.join('\n');
 }
