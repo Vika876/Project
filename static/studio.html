@@ -2,103 +2,111 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>הסטודיו — Reels Mehonit</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@700;800&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Rubik:wght@700;800;900&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/studio.css">
 </head>
-<body>
-<header class="appbar">
-  <a href="index.html" class="logo"><span>◆</span> <b data-brand>Reels Mehonit</b></a>
-  <nav class="tabs" id="tabs">
-    <button data-tab="machine" class="on">⚙ המכונה</button>
-    <button data-tab="hooks">✎ הוקים</button>
-    <button data-tab="results">▶ תוצאות <b id="resCount"></b></button>
-  </nav>
-</header>
-
+<body class="studio">
 <div class="banner" id="banner" hidden></div>
 <div class="banner warn" id="unsupported" hidden>הדפדפן הזה לא תומך בעריכת וידאו. פתחו את הסטודיו ב-Chrome או Edge במחשב (או Chrome באנדרואיד).</div>
 
-<main class="app">
+<header class="s-head">
+  <div class="s-brand">
+    <div class="s-tag"><span>◆</span> CONTENT · AUTOMATION</div>
+    <a href="index.html" class="s-logo">Reels <b data-brand-2>Mehonit</b></a>
+    <div class="s-sub">יוצרים יותר ממה שכבר יש לכם.</div>
+  </div>
+  <nav class="s-tabs" id="tabs">
+    <button data-tab="machine" class="on">⚙ המכונה</button>
+    <button data-tab="hooks">✎ הוקים</button>
+  </nav>
+  <div class="s-stats">
+    <div><b id="stHooks">0</b><span>הוקים</span></div>
+    <div><b id="stClips">0</b><span>סרטונים</span></div>
+    <div class="hl"><b id="stReels">0</b><span>רילסים</span></div>
+  </div>
+</header>
+
+<main class="s-main">
   <!-- המכונה -->
-  <section data-panel="machine">
-    <div class="machine-layout">
-      <div class="panel" id="hooksPanel">
-        <div class="panel-head">
-          <div><h2>הוקים</h2><div class="hint">נבחרו <b id="hooksSel">0</b> מתוך <span id="hooksTotal">0</span></div></div>
-          <div class="head-actions">
-            <button class="link" id="hooksAll">הכול</button>
-            <button class="link" id="hooksNone">ניקוי</button>
-          </div>
+  <section data-panel="machine" class="s-stage">
+    <div class="s-col s-inputs">
+      <div class="s-card" id="hooksPanel">
+        <div class="s-card-head">
+          <div><h2>הוקים</h2><small>טקסטים שעוצרים גלילה</small></div>
+          <span class="s-count" id="hooksSel">0</span>
         </div>
-        <div class="list" id="hookPick"></div>
-        <button class="btn small ghost wide" data-goto="hooks">+ הוספה או יצירה של הוקים</button>
+        <div class="s-hooks" id="hookPick"></div>
+        <div class="s-card-foot">
+          <button class="s-link" id="hooksAll">הכול</button>
+          <button class="s-link" id="hooksNone">ניקוי</button>
+          <button class="s-link" data-goto="hooks">+ הוספה</button>
+          <span class="s-total"><span id="hooksTotal">0</span> בספרייה</span>
+        </div>
       </div>
-
-      <div class="panel core">
-        <div class="formula">
-          <div><b id="fHooks">0</b><span>הוקים</span></div><i id="fOp">×</i>
-          <div><b id="fClips">0</b><span>סרטונים</span></div><i>=</i>
-          <div class="hl"><b id="fTotal">0</b><span>רילסים</span></div>
+      <div class="s-card" id="clipsPanel">
+        <div class="s-card-head">
+          <div><h2>סרטונים</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
+          <span class="s-count" id="clipsSel">0</span>
         </div>
-        <div class="settings">
-          <div class="seg" id="modeSeg">
-            <button data-mode="all" class="on">כל השילובים</button>
-            <button data-mode="random">כל הוק פעם אחת</button>
-          </div>
-          <div class="row2">
-            <div>
-              <label for="clipSec">אורך הסרטון: <b id="clipVal">7</b> שניות</label>
-              <input type="range" id="clipSec" min="3" max="30" value="7">
-            </div>
-            <label class="toggle"><input type="checkbox" id="audio" checked> להשאיר את הסאונד</label>
-          </div>
-          <div class="row4">
-            <div><label for="stStyle">רקע לטקסט</label><select id="stStyle"></select></div>
-            <div><label for="stFont">גופן</label><select id="stFont"></select></div>
-            <div><label for="stSize">גודל</label>
-              <select id="stSize"><option value="s">קטן</option><option value="m" selected>בינוני</option><option value="l">גדול</option><option value="xl">גדול מאוד</option></select></div>
-            <div><label for="stPos">מיקום</label>
-              <select id="stPos"><option value="top">למעלה</option><option value="center">באמצע</option><option value="bottom">למטה</option></select></div>
-          </div>
-        </div>
-        <div class="preview-wrap">
-          <button class="nav-btn" id="prevHook" aria-label="ההוק הקודם">›</button>
-          <div class="phone-prev" id="phonePrev">
-            <img id="prevImg" alt="">
-            <canvas id="prevCanvas"></canvas>
-          </div>
-          <button class="nav-btn" id="nextHook" aria-label="ההוק הבא">‹</button>
-        </div>
-        <p class="hint center">ככה ייראה הטקסט על הסרטון. החצים מדפדפים בין ההוקים.</p>
-        <button class="btn accent wide launch" id="launch">⚡ הפעלת המכונה</button>
-        <div class="hint center" id="launchHint"></div>
-      </div>
-
-      <div class="panel" id="clipsPanel">
-        <div class="panel-head">
-          <div><h2>סרטוני רקע</h2><div class="hint">נבחרו <b id="clipsSel">0</b> מתוך <span id="clipsTotal">0</span></div></div>
-          <div class="head-actions">
-            <button class="link" id="clipsAll">הכול</button>
-            <button class="link" id="clipsNone">ניקוי</button>
-          </div>
-        </div>
-        <label class="drop" id="drop">
+        <label class="drop s-drop" id="drop">
           <input type="file" id="fileInput" class="file-cover" accept="video/*" multiple aria-label="בחירת סרטונים">
-          <b>גררו סרטונים לכאן</b><span>או לחצו כדי לבחור מהגלריה</span>
+          <b>+ הוספת סרטונים מהגלריה</b><span>או גררו לכאן · הם לא נשלחים לשום שרת</span>
           <div class="upbar" id="upbar" hidden><i></i><em></em></div>
         </label>
-        <div class="clips" id="clipPick"></div>
+        <div class="s-clips" id="clipPick"></div>
+        <div class="s-card-foot">
+          <button class="s-link" id="clipsAll">הכול</button>
+          <button class="s-link" id="clipsNone">ניקוי</button>
+          <span class="s-total"><span id="clipsTotal">0</span> בספרייה</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-col s-center">
+      <div class="m-wrap" id="machine">
+        <div class="m-glow"></div>
+        <div class="m-ear m-ear-r"></div>
+        <div class="m-ear m-ear-l"></div>
+        <div class="m-body">
+          <div class="m-cap"></div>
+          <div class="m-screen">
+            <div class="m-screen-tag">● CREATING REELS</div>
+            <div class="m-screen-name">REELS<br>MEHONIT</div>
+            <div class="m-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="m-rings"><i></i><i></i><i></i></div>
+        </div>
+        <div class="m-base"></div>
+        <div class="m-floor"></div>
+      </div>
+      <div class="m-status" id="mStatus">מוכנה לעבודה</div>
+      <div class="m-sub">ההוק שלכם + הסרטון שלכם + הסגנון שלכם</div>
+      <div class="m-bar" id="mBarWrap" hidden><i id="mBar"></i></div>
+      <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
+      <button class="s-launch" id="launch">⚡ הפעלת המכונה</button>
+      <div class="m-hint" id="launchHint"></div>
+    </div>
+
+    <div class="s-col s-out">
+      <div class="s-card s-finished">
+        <div class="s-card-head">
+          <div><h2>רילסים מוכנים</h2><small>כל הוק פוגש כל סרטון</small></div>
+          <span class="s-count" id="resCount">0</span>
+        </div>
+        <div class="s-reels" id="reels"></div>
+        <div class="s-empty" id="resEmpty">הרילסים המוכנים יופיעו כאן</div>
+        <div class="s-card-foot s-note">פחות עבודה שחורה. יותר תוכן.</div>
       </div>
     </div>
   </section>
 
-  <!-- הוקים -->
   <section data-panel="hooks" hidden>
     <div class="two-col">
       <div class="panel">
@@ -155,33 +163,52 @@
       </div>
     </div>
   </section>
+</main>
 
-  <!-- תוצאות -->
-  <section data-panel="results" hidden>
-    <div class="batch-head">
-      <div><h2>הרילסים שלכם</h2><span class="hint">הסרטונים נשמרים בדפדפן עד שסוגרים את הדף — הורידו אותם.</span></div>
-      <div class="batch-actions">
-        <button class="btn small" id="zipBtn" hidden>⬇ להוריד הכול (ZIP)</button>
-        <button class="btn small danger" id="clearRes" hidden>ניקוי</button>
+<footer class="s-toolbar" id="toolbar">
+  <button class="s-pill primary" id="tbRun">⚡ הפעלה</button>
+  <button class="s-pill" id="tbStop" hidden>⏸ עצירה</button>
+  <button class="s-pill" id="tbSound">🔊 סאונד: פועל</button>
+  <button class="s-pill" id="tbStyle">✦ עיצוב הטקסט</button>
+  <button class="s-pill" data-goto="hooks">✎ עריכת הוקים</button>
+  <button class="s-pill" id="zipBtn" hidden>⬇ להוריד הכול</button>
+  <button class="s-pill" id="clearRes" hidden>↺ ניקוי תוצאות</button>
+  <button class="s-pill" id="tbFull">⛶ מסך מלא</button>
+  <span class="s-meta" id="tbMeta"></span>
+</footer>
+
+<!-- עיצוב הטקסט: מוסתר בתוך חלון -->
+<template id="styleTpl">
+  <h2>עיצוב הרילסים</h2>
+  <div class="style-grid">
+    <div class="style-preview">
+      <button class="nav-btn" id="prevHook" aria-label="ההוק הקודם">›</button>
+      <div class="phone-prev"><img id="prevImg" alt=""><canvas id="prevCanvas"></canvas></div>
+      <button class="nav-btn" id="nextHook" aria-label="ההוק הבא">‹</button>
+    </div>
+    <div class="settings">
+      <div class="seg" id="modeSeg">
+        <button data-mode="all" class="on">כל השילובים</button>
+        <button data-mode="random">כל הוק פעם אחת</button>
+      </div>
+      <div><label for="clipSec">אורך הסרטון: <b id="clipVal">7</b> שניות</label><input type="range" id="clipSec" min="3" max="30" value="7"></div>
+      <label class="toggle"><input type="checkbox" id="audio" checked> להשאיר את הסאונד של הסרטון</label>
+      <div class="row4">
+        <div><label for="stStyle">רקע לטקסט</label><select id="stStyle"></select></div>
+        <div><label for="stFont">גופן</label><select id="stFont"></select></div>
+        <div><label for="stSize">גודל</label><select id="stSize"><option value="s">קטן</option><option value="m">בינוני</option><option value="l">גדול</option><option value="xl">גדול מאוד</option></select></div>
+        <div><label for="stPos">מיקום</label><select id="stPos"><option value="top">למעלה</option><option value="center">באמצע</option><option value="bottom">למטה</option></select></div>
       </div>
     </div>
-    <div class="running-box" id="runBox" hidden></div>
-    <div class="reels" id="reels"></div>
-    <div class="empty" id="resEmpty">עוד אין רילסים. בחרו הוקים וסרטונים בלשונית "המכונה" ולחצו "הפעלת המכונה".</div>
-  </section>
-</main>
+  </div>
+  <div class="modal-actions"><button class="btn accent" data-close>שמירה</button></div>
+</template>
 
 <div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-  // если модуль студии не загрузился или упал — показываем понятное сообщение вместо «ничего не происходит»
   (function () {
-    function show(msg) {
-      var b = document.getElementById('unsupported');
-      if (!b) return;
-      b.hidden = false;
-      b.textContent = msg;
-    }
+    function show(msg) { var b = document.getElementById('unsupported'); if (!b) return; b.hidden = false; b.textContent = msg; }
     window.addEventListener('error', function (e) { show('שגיאה בסטודיו: ' + (e.message || 'לא ידועה') + '. נסו לפתוח את הקישור ב-Chrome.'); });
     window.addEventListener('unhandledrejection', function (e) { show('שגיאה בסטודיו: ' + ((e.reason && e.reason.message) || e.reason) + '. נסו לפתוח את הקישור ב-Chrome.'); });
     setTimeout(function () { if (!window.__studioReady) show('הסטודיו לא נטען בדפדפן הזה. פתחו את הקישור ב-Chrome (במחשב או באנדרואיד).'); }, 6000);

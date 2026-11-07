@@ -116,7 +116,7 @@ function renderHookPick() {
   $('hooksTotal').textContent = S.hooks.length;
   $('hooksSel').textContent = S.selHooks.size;
   $('hookPick').innerHTML = S.hooks.length
-    ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span></label>`).join('')
+    ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span></label>`).join('')
     : `<div class="empty">עוד אין הוקים. הוסיפו משלכם או צרו אותם בלשונית "הוקים".</div>`;
   updateFormula();
 }
@@ -223,34 +223,52 @@ async function loadLibrary() {
   }
 }
 
-// ---------- формула, настройки, превью ----------
+// ---------- формула и счётчики ----------
 function pairsCount() {
   const h = S.selHooks.size;
   const v = S.selClips.size;
   return Math.min(S.mode === 'random' ? (v ? h : 0) : h * v, MAX_PER_RUN);
 }
 function updateFormula() {
-  $('fHooks').textContent = S.selHooks.size;
-  $('fClips').textContent = S.selClips.size;
-  $('fOp').textContent = S.mode === 'random' ? '→' : '×';
   const n = pairsCount();
-  $('fTotal').textContent = n;
+  $('fHooks').textContent = $('stHooks').textContent = S.selHooks.size;
+  $('fClips').textContent = $('stClips').textContent = S.selClips.size;
+  $('fOp').textContent = S.mode === 'random' ? '→' : '×';
+  $('fTotal').textContent = $('stReels').textContent = n;
   const raw = S.mode === 'random' ? S.selHooks.size : S.selHooks.size * S.selClips.size;
   let hint = '';
-  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים וסרטוני רקע.';
-  else if (raw > n) hint = `בהפעלה אחת — עד ${MAX_PER_RUN} סרטונים.`;
+  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים וסרטונים — והמכונה תעשה את השאר.';
+  else if (raw > n) hint = `בהפעלה אחת — עד ${MAX_PER_RUN} רילסים.`;
   $('launchHint').textContent = S.supported ? hint : 'הדפדפן הזה לא תומך בעריכה — פתחו ב-Chrome או Edge.';
-  $('launch').disabled = n === 0 || Boolean(S.running) || !S.supported;
+  const off = n === 0 || Boolean(S.running) || !S.supported;
+  $('launch').disabled = off;
+  $('tbRun').disabled = off;
+  $('tbRun').hidden = Boolean(S.running);
+  $('tbStop').hidden = !S.running;
+  $('tbSound').textContent = S.audio ? '🔊 סאונד: פועל' : '🔇 סאונד: כבוי';
 }
 
-function initSettings() {
+// ---------- окно «Оформление» ----------
+function drawPreview() {
+  const canvas = $('prevCanvas');
+  if (!canvas) return;
+  const hooks = selectedHooks().length ? selectedHooks() : S.hooks;
+  if (S.prevIdx >= hooks.length) S.prevIdx = 0;
+  drawOverlay(canvas, hooks[S.prevIdx]?.text || 'כאן יופיע ההוק שלכם — טקסט שתופס מהשנייה הראשונה 👇', S.style);
+  const clips = S.videos.filter((v) => S.selClips.has(v.id));
+  const v = clips[S.prevIdx % (clips.length || 1)] || S.videos[0];
+  if (v?.thumb) $('prevImg').src = v.thumb;
+  else $('prevImg').removeAttribute('src');
+}
+
+function openStyle() {
+  modal($('styleTpl').innerHTML);
   $('stStyle').innerHTML = Object.entries(STYLES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
   $('stFont').innerHTML = Object.entries(FONTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
   $('stStyle').value = S.style.style;
   $('stFont').value = S.style.font in FONTS ? S.style.font : 'heebo';
   $('stSize').value = S.style.size;
   $('stPos').value = S.style.position;
-  $('clipSec').max = 30;
   $('clipSec').value = S.clipSeconds;
   $('clipVal').textContent = S.clipSeconds;
   $('audio').checked = S.audio;
@@ -262,27 +280,80 @@ function initSettings() {
   };
   ['stStyle', 'stFont', 'stSize', 'stPos'].forEach((id) => $(id).addEventListener('change', onStyle));
   $('clipSec').addEventListener('input', (e) => { S.clipSeconds = Number(e.target.value); $('clipVal').textContent = S.clipSeconds; store.set('clipSeconds', S.clipSeconds); });
-  $('audio').addEventListener('change', (e) => { S.audio = e.target.checked; store.set('audio', S.audio); });
+  $('audio').addEventListener('change', (e) => { S.audio = e.target.checked; store.set('audio', S.audio); updateFormula(); });
   document.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => {
     S.mode = b.dataset.mode;
     store.set('mode', S.mode);
     document.querySelectorAll('#modeSeg button').forEach((x) => x.classList.toggle('on', x === b));
     updateFormula();
   }));
+  const cyc = (d) => { const n = (selectedHooks().length || S.hooks.length) || 1; S.prevIdx = (S.prevIdx + d + n) % n; drawPreview(); };
+  $('prevHook').onclick = () => cyc(-1);
+  $('nextHook').onclick = () => cyc(1);
+  ensureFonts().then(drawPreview);
+  drawPreview();
 }
+$('tbStyle').onclick = openStyle;
+$('tbSound').onclick = () => { S.audio = !S.audio; store.set('audio', S.audio); updateFormula(); toast(S.audio ? 'הרילסים יהיו עם הסאונד של הסרטון' : 'הרילסים יהיו בלי סאונד'); };
+$('tbFull').onclick = () => {
+  const d = document;
+  (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.())?.catch?.(() => toast('מסך מלא לא זמין כאן', true));
+};
 
-function drawPreview() {
-  const hooks = selectedHooks().length ? selectedHooks() : S.hooks;
-  if (S.prevIdx >= hooks.length) S.prevIdx = 0;
-  drawOverlay($('prevCanvas'), hooks[S.prevIdx]?.text || 'כאן יופיע ההוק שלכם — טקסט שתופס מהשנייה הראשונה 👇', S.style);
-  const clips = S.videos.filter((v) => S.selClips.has(v.id));
-  const v = clips[S.prevIdx % (clips.length || 1)] || S.videos[0];
-  if (v?.thumb) $('prevImg').src = v.thumb;
-  else $('prevImg').removeAttribute('src');
+// ---------- анимация: хук и видео влетают в машину, готовый рилс вылетает ----------
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+function visible(el) { const r = el?.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
+function fly(el, from, to, { duration = 900, scaleTo = 0.2, fade = true } = {}) {
+  if (reduceMotion) { el.remove(); return Promise.resolve(); }
+  Object.assign(el.style, { left: `${from.x - from.w / 2}px`, top: `${from.y - from.h / 2}px`, width: `${from.w}px`, height: `${from.h}px` });
+  document.body.appendChild(el);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const arc = -Math.min(120, Math.abs(dx) * 0.25 + 40);
+  const anim = el.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arc}px) scale(${(1 + scaleTo) / 2})`, opacity: 1, offset: 0.55 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${scaleTo})`, opacity: fade ? 0 : 1 },
+  ], { duration, easing: 'cubic-bezier(.45,.05,.3,1)' });
+  return anim.finished.then(() => el.remove(), () => el.remove());
 }
-const cyc = (d) => { const n = (selectedHooks().length || S.hooks.length) || 1; S.prevIdx = (S.prevIdx + d + n) % n; drawPreview(); };
-$('prevHook').onclick = () => cyc(-1);
-$('nextHook').onclick = () => cyc(1);
+function machinePoint() { const c = centerOf($('machine')); return { ...c, y: c.y - c.h * 0.05 }; }
+function gulp() {
+  const m = $('machine');
+  m.classList.remove('gulp');
+  void m.offsetWidth;
+  m.classList.add('gulp');
+}
+function animateIn(hook, video) {
+  const target = machinePoint();
+  const hookEl = $('hookPick').querySelector(`[data-hook="${hook.id}"]`);
+  const clipEl = $('clipPick').querySelector(`[data-id="${video.id}"]`);
+  [hookEl, clipEl].forEach((e) => e?.classList.add('busy'));
+  setTimeout(() => [hookEl, clipEl].forEach((e) => e?.classList.remove('busy')), 1200);
+  if (visible(hookEl)) {
+    const f = document.createElement('div');
+    f.className = 'fly hook';
+    f.textContent = hook.text;
+    fly(f, centerOf(hookEl), target, { duration: 950 });
+  }
+  if (visible(clipEl)) {
+    const f = document.createElement('div');
+    f.className = 'fly';
+    if (video.thumb) f.style.backgroundImage = `url('${video.thumb}')`;
+    setTimeout(() => fly(f, centerOf(clipEl), target, { duration: 950 }).then(gulp), 150);
+  }
+}
+function animateOut(item, tile) {
+  if (!tile || reduceMotion) return;
+  const to = centerOf(tile);
+  const from = machinePoint();
+  const f = document.createElement('div');
+  f.className = 'fly';
+  if (item.thumb) f.style.backgroundImage = `url('${item.thumb}')`;
+  tile.style.visibility = 'hidden';
+  fly(f, { x: from.x, y: from.y, w: to.w, h: to.h }, to, { duration: 800, scaleTo: 1, fade: false }).then(() => { tile.style.visibility = ''; tile.classList.add('fresh'); });
+}
 
 // ---------- запуск машины ----------
 function shuffle(a) {
@@ -290,7 +361,7 @@ function shuffle(a) {
   return a;
 }
 
-$('launch').addEventListener('click', async () => {
+async function launch() {
   const hooks = selectedHooks();
   const videos = S.videos.filter((v) => S.selClips.has(v.id));
   if (!hooks.length || !videos.length || S.running) return;
@@ -311,20 +382,22 @@ $('launch').addEventListener('click', async () => {
   const run = { controller: new AbortController(), total: pairs.length, done: 0, failed: 0, started: Date.now(), items: [] };
   S.running = run;
   for (const [v, h] of pairs) {
-    const item = { id: uid(), hook: h.text, caption: h.caption || '', video: v.name, status: 'queued', progress: 0 };
+    const item = { id: uid(), hook: h.text, caption: h.caption || '', video: v.name, thumb: v.thumb, status: 'queued', progress: 0 };
     run.items.push(item);
     S.results.push(item);
   }
+  showTab('machine');
+  $('machine').classList.add('working');
   updateFormula();
-  showTab('results');
   renderResults();
   const concurrency = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 4) / 3)));
-  const timer = setInterval(renderRunBox, 500);
+  const timer = setInterval(renderRunState, 400);
   try {
     await runQueue(pairs.map((p, i) => [p, run.items[i]]), concurrency, async ([[v, h], item]) => {
-      if (run.controller.signal.aborted) { item.status = 'failed'; item.error = 'בוטל'; run.failed++; return; }
+      if (run.controller.signal.aborted) { item.status = 'failed'; item.error = 'בוטל'; run.failed++; renderItem(item); return; }
       item.status = 'running';
       renderItem(item);
+      animateIn(h, v);
       try {
         const out = await renderReel(v.blob, overlays.get(h.id), {
           clipSeconds: S.clipSeconds,
@@ -340,74 +413,89 @@ $('launch').addEventListener('click', async () => {
         item.error = run.controller.signal.aborted ? 'בוטל' : 'לא הצלחנו לערוך את הסרטון';
         run.failed++;
       }
-      renderItem(item);
+      const tile = renderItem(item);
+      if (item.status === 'done') animateOut(item, tile);
     });
   } finally {
     clearInterval(timer);
     const secs = Math.round((Date.now() - run.started) / 1000);
     S.running = null;
-    renderRunBox();
+    S.lastRun = { done: run.done, secs };
+    $('machine').classList.remove('working');
+    renderRunState();
     updateFormula();
     renderResultsHead();
     toast(run.done ? `מוכן! ${nReels(run.done)} תוך ${secs} שניות` : 'העריכה לא הצליחה', !run.done);
   }
-});
+}
+$('launch').addEventListener('click', launch);
+$('tbRun').addEventListener('click', launch);
+$('tbStop').addEventListener('click', () => S.running?.controller.abort());
 
-// ---------- результаты ----------
-function renderRunBox() {
+function renderRunState() {
   const run = S.running;
-  const box = $('runBox');
-  if (!run) { box.hidden = true; return; }
+  if (!run) {
+    $('mBarWrap').hidden = true;
+    $('mStatus').textContent = S.lastRun?.done ? `מוכן · ${nReels(S.lastRun.done)}` : 'מוכנה לעבודה';
+    $('tbMeta').textContent = S.lastRun?.done ? `${S.lastRun.done} reels · ${S.lastRun.secs} sec` : '';
+    return;
+  }
   const finished = run.done + run.failed;
   const partial = run.items.filter((i) => i.status === 'running').reduce((s, i) => s + (i.progress || 0), 0);
-  const pct = ((finished + partial) / run.total) * 100;
-  box.hidden = false;
-  box.innerHTML = `<div class="gear">⚙</div><div class="big-n">${finished} / ${run.total}</div>
-    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-    <div>עורך רילסים במחשב שלכם… אל תסגרו את הלשונית</div>
-    <button class="btn small ghost" id="stopRun" style="margin-top:12px;color:#fff">עצירה</button>`;
-  $('stopRun').onclick = () => run.controller.abort();
+  $('mBarWrap').hidden = false;
+  $('mBar').style.width = `${(((finished + partial) / run.total) * 100).toFixed(1)}%`;
+  $('mStatus').textContent = `עורכת רילסים… ${finished} / ${run.total}`;
+  $('tbMeta').textContent = `${finished}/${run.total} reels · ${Math.round((Date.now() - run.started) / 1000)} sec`;
 }
 
-function itemHtml(r) {
-  const media = r.status === 'done'
-    ? `<video src="${r.url}#t=0.4" preload="metadata" controls playsinline></video>`
-    : `<div class="ph-wait">${r.status === 'failed' ? `⚠ ${esc(r.error)}` : r.status === 'running' ? '⚙ בעריכה…' : 'בתור'}</div>`;
-  const actions = r.status === 'done'
-    ? `<div class="ra"><button class="btn small" data-dl="${r.id}">⬇ mp4</button><button class="btn small ghost" data-copy="${r.id}">${r.caption ? '⧉ כיתוב' : '⧉ הוק'}</button></div>${r.hasAudio === false && S.audio ? '<div class="badge">🔇 בלי סאונד</div>' : ''}`
-    : '';
-  return `<div class="reel" data-reel="${r.id}">${media}<div class="rt">${esc(r.hook)}</div>${actions}</div>`;
+// ---------- готовые рилсы ----------
+function tileHtml(r) {
+  if (r.status === 'done') {
+    return `<button class="s-reel" data-reel="${r.id}" style="background-image:url('${r.thumb || ''}')" aria-label="${esc(r.hook)}"><span>${esc(r.hook)}</span></button>`;
+  }
+  const cls = r.status === 'failed' ? 'fail' : r.status;
+  const icon = r.status === 'failed' ? '⚠' : r.status === 'running' ? '⚙' : '·';
+  return `<button class="s-reel wait ${cls}" data-reel="${r.id}" title="${esc(r.error || r.hook)}">${icon}</button>`;
 }
 function renderItem(r) {
-  const el = $('reels').querySelector(`[data-reel="${r.id}"]`);
-  if (el) el.outerHTML = itemHtml(r);
-  else $('reels').insertAdjacentHTML('beforeend', itemHtml(r));
+  const grid = $('reels');
+  const old = grid.querySelector(`[data-reel="${r.id}"]`);
+  if (old) old.outerHTML = tileHtml(r);
+  else grid.insertAdjacentHTML('beforeend', tileHtml(r));
   renderResultsHead();
+  return grid.querySelector(`[data-reel="${r.id}"]`);
 }
 function renderResults() {
-  $('reels').innerHTML = S.results.map(itemHtml).join('');
+  $('reels').innerHTML = S.results.map(tileHtml).join('');
   renderResultsHead();
-  renderRunBox();
+  renderRunState();
 }
 function renderResultsHead() {
   const done = S.results.filter((r) => r.status === 'done').length;
-  $('resCount').textContent = done || '';
+  $('resCount').textContent = done;
   $('zipBtn').hidden = !done || Boolean(S.running);
   $('clearRes').hidden = !S.results.length || Boolean(S.running);
   $('resEmpty').hidden = S.results.length > 0;
 }
 $('reels').addEventListener('click', (e) => {
-  const dl = e.target.closest('[data-dl]');
-  if (dl) {
-    const r = S.results.find((x) => x.id === dl.dataset.dl);
-    return download(r.blob, `${slug(r.hook)}.mp4`);
-  }
-  const c = e.target.closest('[data-copy]');
-  if (c) {
-    const r = S.results.find((x) => x.id === c.dataset.copy);
-    copy(r.caption || r.hook);
-  }
+  const t = e.target.closest('[data-reel]');
+  const r = t && S.results.find((x) => x.id === t.dataset.reel);
+  if (!r || r.status !== 'done') return;
+  const m = modal(`<div class="player">
+      <video src="${r.url}" controls playsinline autoplay></video>
+      <p>${esc(r.hook)}</p>
+      ${r.hasAudio === false && S.audio ? '<div class="hint">🔇 לסרטון המקורי אין סאונד</div>' : ''}
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>סגירה</button>
+        <button class="btn ghost" id="pCopy">${r.caption ? '⧉ להעתיק כיתוב' : '⧉ להעתיק הוק'}</button>
+        <button class="btn" id="pDl">⬇ להוריד mp4</button>
+      </div></div>`);
+  m.querySelector('#pDl').onclick = () => download(r.blob, `${slug(r.hook)}.mp4`);
+  m.querySelector('#pCopy').onclick = () => copy(r.caption || r.hook);
 });
+$('modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal' || e.target.closest('[data-close]')) $('modalCard').querySelector('video')?.pause();
+}, true);
 $('zipBtn').onclick = () => {
   const done = S.results.filter((r) => r.status === 'done');
   const entries = done.map((r, i) => ({ name: `${String(i + 1).padStart(3, '0')}_${slug(r.hook)}.mp4`, bytes: r.bytes, blob: r.blob, crc: r.crc }));
@@ -418,6 +506,7 @@ $('zipBtn').onclick = () => {
 $('clearRes').onclick = () => {
   S.results.forEach((r) => r.url && URL.revokeObjectURL(r.url));
   S.results = [];
+  S.lastRun = null;
   renderResults();
 };
 window.addEventListener('beforeunload', (e) => {
@@ -595,7 +684,9 @@ $('capPasteBtn').onclick = () => {
 (async function init() {
   document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = SITE.brand));
   document.title = `הסטודיו — ${SITE.brand}`;
-  initSettings();
+  const [w1, ...rest] = SITE.brand.split(' ');
+  document.querySelector('.s-logo').innerHTML = `${esc(w1)} <b>${esc(rest.join(' '))}</b>`;
+  updateFormula();
   loadFields();
   renderHooksAll();
   renderResults();
@@ -604,5 +695,5 @@ $('capPasteBtn').onclick = () => {
   await loadLibrary();
   ensureFonts().then(drawPreview);
   const tab = location.hash.slice(1);
-  showTab(['machine', 'hooks', 'results'].includes(tab) ? tab : S.hooks.length || S.videos.length ? 'machine' : 'hooks');
+  showTab(tab === 'hooks' ? 'hooks' : 'machine');
 })();
