@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הסטודיו — Reels Mehonit</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@700;800&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="appbar">
+  <a href="index.html" class="logo"><span>◆</span> <b data-brand>Reels Mehonit</b></a>
+  <nav class="tabs" id="tabs">
+    <button data-tab="machine" class="on">⚙ המכונה</button>
+    <button data-tab="hooks">✎ הוקים</button>
+    <button data-tab="results">▶ תוצאות <b id="resCount"></b></button>
+  </nav>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+<div class="banner warn" id="unsupported" hidden>הדפדפן הזה לא תומך בעריכת וידאו. פתחו את הסטודיו ב-Chrome או Edge במחשב (או Chrome באנדרואיד).</div>
+
+<main class="app">
+  <!-- המכונה -->
+  <section data-panel="machine">
+    <div class="machine-layout">
+      <div class="panel" id="hooksPanel">
+        <div class="panel-head">
+          <div><h2>הוקים</h2><div class="hint">נבחרו <b id="hooksSel">0</b> מתוך <span id="hooksTotal">0</span></div></div>
+          <div class="head-actions">
+            <button class="link" id="hooksAll">הכול</button>
+            <button class="link" id="hooksNone">ניקוי</button>
+          </div>
+        </div>
+        <div class="list" id="hookPick"></div>
+        <button class="btn small ghost wide" data-goto="hooks">+ הוספה או יצירה של הוקים</button>
+      </div>
+
+      <div class="panel core">
+        <div class="formula">
+          <div><b id="fHooks">0</b><span>הוקים</span></div><i id="fOp">×</i>
+          <div><b id="fClips">0</b><span>סרטונים</span></div><i>=</i>
+          <div class="hl"><b id="fTotal">0</b><span>רילסים</span></div>
+        </div>
+        <div class="settings">
+          <div class="seg" id="modeSeg">
+            <button data-mode="all" class="on">כל השילובים</button>
+            <button data-mode="random">כל הוק פעם אחת</button>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="clipSec">אורך הסרטון: <b id="clipVal">7</b> שניות</label>
+              <input type="range" id="clipSec" min="3" max="30" value="7">
+            </div>
+            <label class="toggle"><input type="checkbox" id="audio" checked> להשאיר את הסאונד</label>
+          </div>
+          <div class="row4">
+            <div><label for="stStyle">רקע לטקסט</label><select id="stStyle"></select></div>
+            <div><label for="stFont">גופן</label><select id="stFont"></select></div>
+            <div><label for="stSize">גודל</label>
+              <select id="stSize"><option value="s">קטן</option><option value="m" selected>בינוני</option><option value="l">גדול</option><option value="xl">גדול מאוד</option></select></div>
+            <div><label for="stPos">מיקום</label>
+              <select id="stPos"><option value="top">למעלה</option><option value="center">באמצע</option><option value="bottom">למטה</option></select></div>
+          </div>
+        </div>
+        <div class="preview-wrap">
+          <button class="nav-btn" id="prevHook" aria-label="ההוק הקודם">›</button>
+          <div class="phone-prev" id="phonePrev">
+            <img id="prevImg" alt="">
+            <canvas id="prevCanvas"></canvas>
+          </div>
+          <button class="nav-btn" id="nextHook" aria-label="ההוק הבא">‹</button>
+        </div>
+        <p class="hint center">ככה ייראה הטקסט על הסרטון. החצים מדפדפים בין ההוקים.</p>
+        <button class="btn accent wide launch" id="launch">⚡ הפעלת המכונה</button>
+        <div class="hint center" id="launchHint"></div>
+      </div>
+
+      <div class="panel" id="clipsPanel">
+        <div class="panel-head">
+          <div><h2>סרטוני רקע</h2><div class="hint">נבחרו <b id="clipsSel">0</b> מתוך <span id="clipsTotal">0</span></div></div>
+          <div class="head-actions">
+            <button class="link" id="clipsAll">הכול</button>
+            <button class="link" id="clipsNone">ניקוי</button>
+          </div>
+        </div>
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" accept="video/*,.mov,.mp4,.m4v,.webm" multiple hidden>
+          <b>גררו סרטונים לכאן</b><span>או לחצו כדי לבחור מהגלריה</span>
+          <div class="upbar" id="upbar" hidden><i></i><em></em></div>
+        </label>
+        <div class="clips" id="clipPick"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- הוקים -->
+  <section data-panel="hooks" hidden>
+    <div class="two-col">
+      <div class="panel">
+        <h2>מחולל הוקים</h2>
+        <p class="hint">ספרו על עצמכם — הנוסחאות וסוכן ה-AI יתאימו את ההוקים לנישה שלכם. השדות נשמרים בדפדפן.</p>
+        <div class="gen-form" id="genForm">
+          <div><label>מי אתם</label><input data-f="expert" placeholder="פסיכולוגית, מאמן כושר, מעצבת גבות"></div>
+          <div><label>למי אתם פונים (ברבים)</label><input data-f="audience" placeholder="אמהות טריות, בעלי עסקים"></div>
+          <div class="full"><label>מה הקהל רוצה (בשם פועל: "ל…")</label><input data-f="result" placeholder="לשפר את השינה של התינוק, למצוא לקוחות ראשונים"></div>
+          <div class="full"><label>הכאב (המשך למשפט "אם…")</label><input data-f="pain" placeholder="התינוק לא ישן בלילה, אין פניות מהאינסטגרם"></div>
+          <div><label>מילת קוד</label><input data-f="keyword" placeholder="שינה"></div>
+          <div><label>מה תשלחו למי שכותב אותה</label><input data-f="magnet" placeholder="מדריך שינה, רשימת תרגילים"></div>
+          <div class="full"><label>מידע נוסף ל-AI (על המוצר, הטון)</label><textarea data-f="notes" rows="2" placeholder="אני נותנת ייעוץ אונליין, טון חם וישיר"></textarea></div>
+        </div>
+        <div class="gen-actions">
+          <button class="btn" id="genFormula">✦ יצירה לפי נוסחאות <small>(חינם)</small></button>
+        </div>
+        <div class="ai-box">
+          <b>✧ סוכן AI דרך המנוי שלכם</b>
+          <p class="hint">הסוכן כבר מוגדר: לוחצים — הוא נפתח ב-ChatGPT או ב-Claude עם כל ההוראות והפרטים שלכם. מעתיקים את התשובה ומדביקים כאן.</p>
+          <div class="gen-actions">
+            <button class="btn small ghost" data-open-ai="chatgpt" data-kind="hooks">1. פתיחה ב-ChatGPT</button>
+            <button class="btn small ghost" data-open-ai="claude" data-kind="hooks">1. פתיחה ב-Claude</button>
+          </div>
+          <textarea id="aiPaste" rows="4" placeholder="2. הדביקו כאן את התשובה של ChatGPT / Claude"></textarea>
+          <button class="btn small wide" id="aiPasteBtn">3. להוסיף להצעות</button>
+        </div>
+        <div id="genOut" class="gen-out" hidden>
+          <div class="panel-head"><b>הצעות</b><div class="head-actions"><button class="link" id="genAllBtn">לבחור הכול</button></div></div>
+          <div class="list" id="genList"></div>
+          <button class="btn wide" id="genAdd">הוספת הנבחרים להוקים שלי</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>ההוקים שלי</h2><div class="hint" id="myHooksCount"></div></div>
+          <div class="head-actions"><button class="link danger" id="hooksClear">מחיקת הכול</button></div>
+        </div>
+        <textarea id="bulkHooks" rows="4" placeholder="הדביקו הוקים משלכם — כל הוק בשורה חדשה"></textarea>
+        <button class="btn small wide" id="bulkAdd" style="margin-top:8px">הוספה</button>
+        <div class="cap-actions">
+          <span class="hint">כיתובים להוקים בלי כיתוב:</span>
+          <button class="btn small ghost" id="capFormula">לפי נוסחאות</button>
+          <button class="btn small ghost" data-open-ai="chatgpt" data-kind="captions">ב-ChatGPT</button>
+          <button class="btn small ghost" data-open-ai="claude" data-kind="captions">ב-Claude</button>
+        </div>
+        <div class="ai-box" id="capPasteBox" hidden>
+          <p class="hint">העתיקו את התשובה עם הכיתובים והדביקו כאן — הם יישמרו להוקים לפי הסדר.</p>
+          <textarea id="capPaste" rows="4" placeholder="הדביקו כאן את הכיתובים"></textarea>
+          <button class="btn small wide" id="capPasteBtn">שמירת הכיתובים</button>
+        </div>
+        <div class="list editable" id="myHooks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- תוצאות -->
+  <section data-panel="results" hidden>
+    <div class="batch-head">
+      <div><h2>הרילסים שלכם</h2><span class="hint">הסרטונים נשמרים בדפדפן עד שסוגרים את הדף — הורידו אותם.</span></div>
+      <div class="batch-actions">
+        <button class="btn small" id="zipBtn" hidden>⬇ להוריד הכול (ZIP)</button>
+        <button class="btn small danger" id="clearRes" hidden>ניקוי</button>
+      </div>
+    </div>
+    <div class="running-box" id="runBox" hidden></div>
+    <div class="reels" id="reels"></div>
+    <div class="empty" id="resEmpty">עוד אין רילסים. בחרו הוקים וסרטונים בלשונית "המכונה" ולחצו "הפעלת המכונה".</div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/studio.js"></script>
+</body>
+</html>
