@@ -30,7 +30,7 @@ export function createSession(res, userId) {
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProd,
+    secure: config.baseUrl.startsWith('https:'),
     expires,
     path: '/',
   });
