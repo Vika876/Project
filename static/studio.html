@@ -89,7 +89,7 @@
           </div>
         </div>
         <label class="drop" id="drop">
-          <input type="file" id="fileInput" accept="video/*,.mov,.mp4,.m4v,.webm" multiple hidden>
+          <input type="file" id="fileInput" class="file-cover" accept="video/*" multiple aria-label="בחירת סרטונים">
           <b>גררו סרטונים לכאן</b><span>או לחצו כדי לבחור מהגלריה</span>
           <div class="upbar" id="upbar" hidden><i></i><em></em></div>
         </label>
@@ -173,6 +173,20 @@
 
 <div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+  // если модуль студии не загрузился или упал — показываем понятное сообщение вместо «ничего не происходит»
+  (function () {
+    function show(msg) {
+      var b = document.getElementById('unsupported');
+      if (!b) return;
+      b.hidden = false;
+      b.textContent = msg;
+    }
+    window.addEventListener('error', function (e) { show('שגיאה בסטודיו: ' + (e.message || 'לא ידועה') + '. נסו לפתוח את הקישור ב-Chrome.'); });
+    window.addEventListener('unhandledrejection', function (e) { show('שגיאה בסטודיו: ' + ((e.reason && e.reason.message) || e.reason) + '. נסו לפתוח את הקישור ב-Chrome.'); });
+    setTimeout(function () { if (!window.__studioReady) show('הסטודיו לא נטען בדפדפן הזה. פתחו את הקישור ב-Chrome (במחשב או באנדרואיד).'); }, 6000);
+  })();
+</script>
 <script type="module" src="js/studio.js"></script>
 </body>
 </html>

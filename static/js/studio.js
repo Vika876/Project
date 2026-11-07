@@ -6,6 +6,8 @@ import { SITE } from './config.js';
 import { checkSupport, inspectVideo, renderReel, runQueue } from './engine.js';
 import { crc32, makeZip } from './zipper.js';
 
+window.__studioReady = true;
+
 // ---------- утилиты ----------
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -174,8 +176,10 @@ $('clipsAll').onclick = () => { S.videos.forEach((v) => S.selClips.add(v.id)); s
 $('clipsNone').onclick = () => { S.selClips.clear(); saveSel(); renderClips(); drawPreview(); };
 
 async function addFiles(files) {
-  files = [...files].filter((f) => f.type.startsWith('video/') || /\.(mov|mp4|m4v|webm|mkv|3gp)$/i.test(f.name));
+  // на телефонах тип файла иногда пустой — пробуем прочитать всё, что выбрано, а не-видео отсеется при чтении
+  files = [...files].filter((f) => !f.type || f.type.startsWith('video/') || /\.(mov|mp4|m4v|webm|mkv|3gp)$/i.test(f.name));
   if (!files.length) return toast('בחרו קובצי וידאו', true);
+  toast(`קורא ${files.length} סרטונים…`);
   const bar = $('upbar');
   bar.hidden = false;
   const errors = [];
@@ -233,7 +237,7 @@ function updateFormula() {
   $('fTotal').textContent = n;
   const raw = S.mode === 'random' ? S.selHooks.size : S.selHooks.size * S.selClips.size;
   let hint = '';
-  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים מימין וסרטונים משמאל.';
+  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים וסרטוני רקע.';
   else if (raw > n) hint = `בהפעלה אחת — עד ${MAX_PER_RUN} סרטונים.`;
   $('launchHint').textContent = S.supported ? hint : 'הדפדפן הזה לא תומך בעריכה — פתחו ב-Chrome או Edge.';
   $('launch').disabled = n === 0 || Boolean(S.running) || !S.supported;

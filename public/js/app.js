@@ -287,7 +287,7 @@ function updateFormula() {
   $('fTotal').textContent = n;
   const raw = S.mode === 'random' ? S.selHooks.size : S.selHooks.size * S.selClips.size;
   let hint = '';
-  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים מימין וסרטונים משמאל.';
+  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים וסרטוני רקע.';
   else if (S.user && !S.user.hasAccess && n < raw) hint = `במצב ניסיון ייווצרו ${n} מתוך ${raw}.`;
   else if (raw > n) hint = `בהפעלה אחת — עד ${S.cfg.limits.maxReelsPerBatch} סרטונים, את השאר נדלג.`;
   $('launchHint').textContent = hint;

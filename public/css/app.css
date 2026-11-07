@@ -156,3 +156,14 @@ input[type=range] { padding: 0; border: 0; accent-color: var(--accent); backgrou
 .ai-box .hint { margin: 0; }
 .gen-actions small { font-weight: 400; opacity: .8; }
 .pay-field { margin: 14px 0 4px; }
+
+/* поле выбора файла накрывает всю зону — надёжно открывает галерею на телефонах и во встроенных браузерах */
+.drop { position: relative; }
+.file-cover { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.drop .upbar { position: relative; z-index: 1; pointer-events: none; }
+/* на телефоне: сначала видео, потом хуки, потом машина с кнопкой запуска */
+@media (max-width: 680px) {
+  #clipsPanel { order: 1; }
+  #hooksPanel { order: 2; }
+  .machine-layout .core { order: 3; }
+}
