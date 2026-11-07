@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,21 +29,24 @@ export const config = {
   isProd: env('NODE_ENV', 'development') === 'production',
 
   brand: {
-    name: env('BRAND_NAME', 'רילומט'),
+    name: env('BRAND_NAME', 'Reels Mehonit'),
     author: env('BRAND_AUTHOR', ''),
     supportContact: env('SUPPORT_CONTACT', ''), // например https://wa.me/972500000000
   },
 
   price: {
-    current: num('PRICE', 149),
-    old: num('PRICE_OLD', 349),
-    currency: env('CURRENCY_SYMBOL', '₪'),
-    // ISO-дата окончания акции, например 2026-12-01T23:59:59+03:00. Пусто — без таймера.
+    // Обычная цена (после акции)
+    regular: num('PRICE', 247),
+    // Цена по акции и дата её окончания, например 2026-11-16T23:59:59+02:00.
+    // До этой даты действует PROMO_PRICE и на лендинге идёт честный таймер, после — PRICE.
+    promo: num('PROMO_PRICE', 147),
     promoEndsAt: env('PROMO_ENDS_AT', ''),
-    productTitle: env('PRODUCT_TITLE', 'גישה לרילומט'),
+    currency: env('CURRENCY_SYMBOL', '₪'),
+    productTitle: env('PRODUCT_TITLE', 'Reels Mehonit — גישה מלאה'),
   },
 
   payments: {
+    // grow   — оплата через Grow (Meshulam), доступ открывается автоматически после оплаты;
     // link   — кнопка ведёт на страницу оплаты провайдера (Grow / Cardcom / PayPlus / Tranzila…),
     //          доступ открывается в админке или автоматически через вебхук с секретом;
     // manual — заявка, администратор выдаёт доступ вручную;
@@ -51,6 +55,14 @@ export const config = {
     link: env('PAYMENT_LINK', ''),
     // Секрет для вебхука /api/pay/webhook?secret=...&email=... (подтверждение оплаты от провайдера/Make/Zapier)
     webhookSecret: env('PAYMENT_WEBHOOK_SECRET', ''),
+    grow: {
+      userId: env('GROW_USER_ID', ''),
+      pageCode: env('GROW_PAGE_CODE', ''),
+      apiKey: env('GROW_API_KEY', ''),
+      sandbox: env('GROW_SANDBOX', '1') === '1',
+    },
+    // Секрет для подписи ссылок (уведомления об оплате). Задайте длинную случайную строку.
+    appSecret: env('APP_SECRET', ''),
   },
 
   adminEmails: env('ADMIN_EMAILS', '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
@@ -97,4 +109,25 @@ export const config = {
 
 for (const p of Object.values(config.paths)) {
   if (!path.extname(p)) fs.mkdirSync(p, { recursive: true });
+}
+
+// Если APP_SECRET не задан — генерируем один раз и храним в каталоге данных
+if (!config.payments.appSecret) {
+  const f = path.join(config.paths.data, '.app_secret');
+  if (!fs.existsSync(f)) fs.writeFileSync(f, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+  config.payments.appSecret = fs.readFileSync(f, 'utf8').trim();
+}
+
+/** Цена прямо сейчас: акционная до PROMO_ENDS_AT, потом обычная. */
+export function currentPrice() {
+  const p = config.price;
+  const end = p.promoEndsAt ? new Date(p.promoEndsAt).getTime() : 0;
+  const promoActive = Boolean(end && Date.now() < end && p.promo > 0 && p.promo < p.regular);
+  return {
+    current: promoActive ? p.promo : p.regular,
+    old: promoActive ? p.regular : 0,
+    promoEndsAt: promoActive ? p.promoEndsAt : '',
+    currency: p.currency,
+    productTitle: p.productTitle,
+  };
 }

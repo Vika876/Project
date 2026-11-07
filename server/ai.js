@@ -46,9 +46,9 @@ function brief(f) {
 // טקסט שהמשתמש יכול להעתיק ל-Claude / ChatGPT שלו
 export function copyablePrompt(kind, fields, count = 30) {
   if (kind === 'captions') {
-    return `${CAPTIONS_SYSTEM_PROMPT}\n\n${brief(fields)}\n\nכתבו כיתוב אחד לכל הוק ברשימה. פורמט: מספר ההוק והכיתוב.\n\n${(fields.hooks || []).map((h, i) => `${i + 1}. ${h}`).join('\n')}`;
+    return `${CAPTIONS_SYSTEM_PROMPT}\n\n${brief(fields)}\n\nכתבו כיתוב אחד לכל הוק ברשימה, באותו סדר. לפני כל כיתוב כתבו בשורה נפרדת את המספר שלו בפורמט #1, #2 וכן הלאה. בלי הקדמה ובלי סיכום.\n\n${(fields.hooks || []).map((h, i) => `${i + 1}. ${h}`).join('\n')}`;
   }
-  return `${HOOKS_SYSTEM_PROMPT}\n\n${brief(fields)}\n\nכתבו ${count} הוקים. הציגו כרשימה, כל הוק בשורה חדשה, בלי מספור ובלי הסברים.`;
+  return `${HOOKS_SYSTEM_PROMPT}\n\n${brief(fields)}\n\nכתבו ${count} הוקים. הציגו כרשימה, כל הוק בשורה חדשה, בלי מספור, בלי כותרות ובלי הסברים — רק את ההוקים.`;
 }
 
 let client = null;

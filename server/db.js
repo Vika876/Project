@@ -103,6 +103,10 @@ CREATE INDEX IF NOT EXISTS idx_reels_status ON reels(status);
 CREATE INDEX IF NOT EXISTS idx_orders_payment ON orders(provider_payment_id);
 `);
 
+// Миграции для существующих баз
+const cols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!cols.includes('phone')) db.exec("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
+
 export const one = (sql, ...params) => db.prepare(sql).get(...params);
 export const all = (sql, ...params) => db.prepare(sql).all(...params);
 export const run = (sql, ...params) => db.prepare(sql).run(...params);

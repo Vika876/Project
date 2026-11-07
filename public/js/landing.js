@@ -24,7 +24,7 @@ fetch('/api/config')
   .then((c) => {
     const brand = c.brand.name;
     document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = brand));
-    document.title = document.title.replace('רילומט', brand);
+    document.title = document.title.replace('Reels Mehonit', brand);
     CUR = c.price.currency || '₪';
     $('priceNow').textContent = fmt(c.price.current);
     if (c.price.old > c.price.current) {

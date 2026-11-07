@@ -106,13 +106,15 @@ function openPay() {
     <h2>גישה מלאה</h2>
     <div class="price-big">${c.price.old > c.price.current ? `<s>${money(c.price.old)}</s>` : ''}${money(c.price.current)}</div>
     <p class="hint">תשלום חד-פעמי, בלי מנוי. מכונת העריכה, מחולל ההוקים והכיתובים — באזור האישי שלכם.</p>
+    ${c.paymentMode === 'grow' ? `<div class="pay-field"><label for="payPhone">טלפון נייד (נדרש לתשלום)</label><input id="payPhone" type="tel" dir="ltr" inputmode="tel" placeholder="05XXXXXXXX" value="${esc(S.user.phone || '')}"></div>` : ''}
     <p class="hint">בלחיצה על "לתשלום" אתם מאשרים את <a href="/terms" target="_blank">התקנון</a>.</p>
     <div class="modal-actions"><button class="btn ghost" data-close>אחר כך</button><button class="btn accent" id="doPay">לתשלום</button></div>`);
   m.querySelector('#doPay').onclick = async (e) => {
     e.target.disabled = true;
     try {
-      const r = await api('/api/pay', { method: 'POST' });
-      if (r.status === 'redirect' && r.url) {
+      const r = await api('/api/pay', { method: 'POST', json: { phone: m.querySelector('#payPhone')?.value || '' } });
+      if (r.status === 'redirect' && r.url && r.sameTab) location.href = r.url;
+      else if (r.status === 'redirect' && r.url) {
         modal(`<h2>מעבר לתשלום</h2><p>דף התשלום ייפתח בלשונית חדשה. השתמשו באותו אימייל: <b dir="ltr">${esc(S.user.email)}</b>.</p><p class="hint">אחרי אישור התשלום הגישה תיפתח באזור האישי — רעננו את הדף.</p><div class="modal-actions"><button class="btn ghost" onclick="location.reload()">כבר שילמתי</button><a class="btn accent" href="${esc(r.url)}" target="_blank" rel="noopener">לדף התשלום</a></div>`);
       }
       else if (r.status === 'paid') { toast('הגישה נפתחה! 🎉'); closeModal(); await loadMe(); }
@@ -425,14 +427,69 @@ $('genAi').onclick = async (e) => {
   }
 };
 
-async function showPrompt(kind, hooks) {
-  const r = await api('/api/ai/prompt', { method: 'POST', json: { kind, fields: getFields(), hooks, count: 30 } });
-  const m = modal(`<h2>פרומפט למנוי שלכם</h2><p class="hint">העתיקו והדביקו ב-Claude או ב-ChatGPT. ${kind === 'hooks' ? 'את ההוקים שתקבלו הדביקו בשדה "ההוקים שלי" — כל הוק בשורה חדשה.' : ''}</p>
-    <textarea rows="12" readonly>${esc(r.prompt)}</textarea>
-    <div class="modal-actions"><button class="btn ghost" data-close>סגירה</button><button class="btn" id="cp">העתקה</button></div>`);
-  m.querySelector('#cp').onclick = () => copy(r.prompt);
-}
-$('genPrompt').onclick = () => showPrompt('hooks').catch((e) => toast(e.message, true));
+// ---- סוכן AI דרך המנוי של המשתמש (ChatGPT / Claude): בלי טוקנים על חשבון האתר ----
+const AI_URL = { chatgpt: 'https://chatgpt.com/?q=', claude: 'https://claude.ai/new?q=' };
+const AI_HOME = { chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/new' };
+let capOrder = [];
+
+document.querySelectorAll('[data-open-ai]').forEach((b) => b.addEventListener('click', async () => {
+  const kind = b.dataset.kind;
+  const f = getFields();
+  if (kind === 'hooks' && !f.result && !f.pain && !f.notes) return toast('ספרו קודם על הנישה: מה הקהל רוצה או הכאב', true);
+  let hooks = [];
+  if (kind === 'captions') {
+    const list = noCaption().length ? noCaption() : S.hooks;
+    capOrder = list.slice(0, 30);
+    if (!capOrder.length) return toast('הוסיפו קודם הוקים', true);
+    hooks = capOrder.map((h) => h.text);
+  }
+  // החלון נפתח מיד (בתוך הלחיצה), כדי שהדפדפן לא יחסום אותו
+  const win = window.open('about:blank', '_blank');
+  try {
+    const { prompt } = await api('/api/ai/prompt', { method: 'POST', json: { kind, fields: f, hooks, count: 30 } });
+    try { await navigator.clipboard.writeText(prompt); } catch {}
+    const url = AI_URL[b.dataset.openAi] + encodeURIComponent(prompt);
+    const target = url.length < 7500 ? url : AI_HOME[b.dataset.openAi];
+    if (win) win.location.href = target; else window.open(target, '_blank');
+    if (kind === 'captions') $('capPasteBox').hidden = false;
+    toast(url.length < 7500 ? 'הסוכן נפתח בלשונית חדשה. העתיקו את התשובה והדביקו כאן' : 'הפרומפט הועתק — הדביקו אותו (Ctrl+V) בצ\'אט שנפתח', false);
+  } catch (err) {
+    win?.close();
+    toast(err.message, true);
+  }
+}));
+
+// ניקוי שורה: מספור, תבליטים, מרכאות
+const cleanLine = (l) => l.replace(/^\s*(\d+[.)\-]|[-•*–])\s*/, '').replace(/^["'«»״“”]+|["'«»״“”]+$/g, '').replace(/\*\*/g, '').trim();
+
+$('aiPasteBtn').onclick = () => {
+  const lines = $('aiPaste').value.split('\n').map(cleanLine).filter((l) => l.length > 3 && l.length < 200 && !/:$/.test(l));
+  if (!lines.length) return toast('הדביקו את התשובה של ה-AI', true);
+  S.gen = [...new Set(lines)].map((text) => ({ text, mechanic: 'סוכן AI', on: true }));
+  renderGen();
+  $('aiPaste').value = '';
+  $('genOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+$('capPasteBtn').onclick = async () => {
+  const txt = $('capPaste').value.trim();
+  if (!txt) return toast('הדביקו את הכיתובים', true);
+  // מפרקים לפי סימונים #1 / 1. בתחילת שורה
+  const re = /^\s*#\s*\d+/m.test(txt) ? /^\s*#\s*(\d+)()[.):]?\s*/m : /^\s*()(\d+)[.)]\s*/m;
+  const parts = txt.split(re);
+  const byNum = new Map();
+  for (let i = 1; i < parts.length; i += 3) {
+    const n = Number(parts[i] || parts[i + 1]);
+    const body = (parts[i + 2] || '').trim();
+    if (n && body) byNum.set(n, body);
+  }
+  if (!byNum.size && capOrder.length === 1) byNum.set(1, txt);
+  const pairs = capOrder.map((h, i) => [h, byNum.get(i + 1)]).filter(([, c]) => c);
+  if (!pairs.length) return toast('לא הצלחנו לזהות כיתובים. בקשו מה-AI לסמן כל כיתוב ב-#1, #2…', true);
+  await saveCaptions(pairs).catch((e) => toast(e.message, true));
+  $('capPaste').value = '';
+  $('capPasteBox').hidden = true;
+};
 
 $('genAdd').onclick = async () => {
   const texts = S.gen.filter((g) => g.on).map((g) => g.text);
@@ -540,10 +597,6 @@ $('capAi').onclick = async (e) => {
     if (err.status === 402) openPay();
     toast(err.message, true);
   } finally { e.target.disabled = false; }
-};
-$('capPrompt').onclick = () => {
-  const list = noCaption();
-  showPrompt('captions', (list.length ? list : S.hooks).slice(0, 30).map((h) => h.text)).catch((e) => toast(e.message, true));
 };
 
 // ---------- партии ----------
@@ -674,7 +727,8 @@ $('logout').onclick = async () => { await api('/api/auth/logout', { method: 'POS
       await loadMe();
     }
     toast(S.user.hasAccess ? 'התשלום עבר — הגישה נפתחה! 🎉' : 'התשלום עדיין בעיבוד. רעננו את הדף בעוד דקה.', !S.user.hasAccess);
-  } else if (params.get('buy') && !S.user.hasAccess) openPay();
+  } else if (params.get('canceled')) toast('התשלום בוטל. אפשר לנסות שוב מתי שתרצו.', true);
+  else if (params.get('buy') && !S.user.hasAccess) openPay();
   if (params.toString()) history.replaceState(null, '', location.pathname + location.hash);
 
   const tab = location.hash.slice(1);

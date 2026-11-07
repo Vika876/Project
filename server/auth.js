@@ -82,7 +82,7 @@ export function requireAdmin(req, res, next) {
 // Защита от CSRF: изменяющие запросы к API принимаем только со своего origin
 export function sameOrigin(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-  if (req.originalUrl.startsWith('/api/pay/webhook')) return next();
+  if (req.originalUrl.startsWith('/api/pay/webhook') || req.originalUrl.startsWith('/api/pay/grow/')) return next();
   const origin = req.headers.origin || req.headers.referer || '';
   if (!origin) return next(); // не-браузерные клиенты
   try {
@@ -102,6 +102,7 @@ export function publicUser(u) {
     isAdmin: Boolean(u.is_admin),
     trialUsed: u.trial_used,
     niche: u.niche,
+    phone: u.phone || '',
     createdAt: u.created_at,
   };
 }

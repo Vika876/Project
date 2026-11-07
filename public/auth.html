@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>כניסה — רילומט</title>
+  <title>כניסה — Reels Mehonit</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/base.css">
@@ -27,7 +27,7 @@
 </head>
 <body>
   <form class="card" id="form" novalidate>
-    <a href="/" class="logo"><span>◆</span> <b data-brand>רילומט</b></a>
+    <a href="/" class="logo"><span>◆</span> <b data-brand>Reels Mehonit</b></a>
     <div class="tabs">
       <button type="button" data-mode="register">הרשמה</button>
       <button type="button" data-mode="login">כניסה</button>
@@ -77,7 +77,7 @@
 
   fetch('/api/config').then((r) => r.json()).then((c) => {
     document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = c.brand.name));
-    document.title = document.title.replace('רילומט', c.brand.name);
+    document.title = document.title.replace('Reels Mehonit', c.brand.name);
   });
 
   $('form').addEventListener('submit', async (e) => {

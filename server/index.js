@@ -3,14 +3,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
-import { config } from './config.js';
+import { config, currentPrice } from './config.js';
 import { all, one, run, tx } from './db.js';
 import {
   COOKIE, createSession, destroySession, hashPassword, loadUser, publicUser,
   requireAdmin, requireUser, sameOrigin, verifyPassword,
 } from './auth.js';
 import { batchDir, dropVideoCache, kick, makeThumb, probe, queueStats, rmrf, startRenderer } from './render.js';
-import { confirmByWebhook, createPayment, grantAccess, paymentMode } from './payments.js';
+import { confirmByWebhook, createPayment, grantAccess, growNotify, paymentMode } from './payments.js';
 import { aiCaptions, aiHooks, copyablePrompt } from './ai.js';
 import { streamZip } from './zip.js';
 
@@ -50,7 +50,7 @@ setInterval(() => hits.clear(), 3600_000).unref();
 app.get('/api/config', (_req, res) => {
   res.json({
     brand: config.brand,
-    price: config.price,
+    price: currentPrice(),
     paymentMode: paymentMode(),
     aiEnabled: config.ai.enabled,
     limits: {
@@ -416,11 +416,18 @@ app.get('/api/batches/:id/zip', requireUser, async (req, res) => {
 // ---------- оплата ----------
 app.post('/api/pay', requireUser, async (req, res) => {
   if (req.user.has_access) return res.json({ status: 'paid' });
-  res.json(await createPayment(req.user));
+  res.json(await createPayment(req.user, { phone: req.body?.phone }));
 });
 
 // Подтверждение оплаты от платёжного провайдера / Make / Zapier:
 // POST /api/pay/webhook?secret=<PAYMENT_WEBHOOK_SECRET>  с полями email и/или order (JSON или form)
+// Уведомление Grow об оплате (адрес с подписью передаётся в Grow при создании платежа)
+app.post('/api/pay/grow/notify', express.urlencoded({ extended: true }), async (req, res) => {
+  console.log('[grow] notify', req.query.order);
+  const ok = await growNotify(req.query, req.body);
+  res.json({ ok });
+});
+
 app.post('/api/pay/webhook', express.urlencoded({ extended: false }), (req, res) => {
   const p = { ...req.query, ...(req.body || {}) };
   const ok = confirmByWebhook({ secret: p.secret, email: p.email || p.customer_email || p.payer_email, order: p.order });

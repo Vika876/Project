@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>אזור אישי — רילומט</title>
+  <title>אזור אישי — Reels Mehonit</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="appbar">
-  <a href="/" class="logo"><span>◆</span> <b data-brand>רילומט</b></a>
+  <a href="/" class="logo"><span>◆</span> <b data-brand>Reels Mehonit</b></a>
   <nav class="tabs" id="tabs">
     <button data-tab="machine" class="on">⚙ המכונה</button>
     <button data-tab="hooks">✎ הוקים</button>
@@ -114,9 +114,18 @@
           <div class="full" data-ai><label>מידע נוסף ל-AI (על המוצר, הטון)</label><textarea data-f="notes" rows="2" placeholder="אני נותנת ייעוץ אונליין, טון חם וישיר"></textarea></div>
         </div>
         <div class="gen-actions">
-          <button class="btn" id="genFormula">✦ יצירה לפי נוסחאות</button>
+          <button class="btn" id="genFormula">✦ יצירה לפי נוסחאות <small>(חינם)</small></button>
           <button class="btn accent" id="genAi" data-ai>✧ סוכן AI</button>
-          <button class="btn ghost" id="genPrompt">⧉ פרומפט ל-Claude / ChatGPT</button>
+        </div>
+        <div class="ai-box">
+          <b>✧ סוכן AI דרך המנוי שלכם</b>
+          <p class="hint">הסוכן כבר מוגדר: לוחצים — הוא נפתח ב-ChatGPT או ב-Claude עם כל ההוראות והפרטים שלכם. מעתיקים את התשובה ומדביקים כאן.</p>
+          <div class="gen-actions">
+            <button class="btn small ghost" data-open-ai="chatgpt" data-kind="hooks">1. פתיחה ב-ChatGPT</button>
+            <button class="btn small ghost" data-open-ai="claude" data-kind="hooks">1. פתיחה ב-Claude</button>
+          </div>
+          <textarea id="aiPaste" rows="4" placeholder="2. הדביקו כאן את התשובה של ChatGPT / Claude"></textarea>
+          <button class="btn small wide" id="aiPasteBtn">3. להוסיף להצעות</button>
         </div>
         <div id="genOut" class="gen-out" hidden>
           <div class="panel-head"><b>הצעות</b><div class="head-actions"><button class="link" id="genAllBtn">לבחור הכול</button></div></div>
@@ -136,7 +145,13 @@
           <span class="hint">כיתובים להוקים בלי כיתוב:</span>
           <button class="btn small ghost" id="capFormula">לפי נוסחאות</button>
           <button class="btn small ghost" id="capAi" data-ai>עם סוכן AI</button>
-          <button class="btn small ghost" id="capPrompt">פרומפט</button>
+          <button class="btn small ghost" data-open-ai="chatgpt" data-kind="captions">ב-ChatGPT</button>
+          <button class="btn small ghost" data-open-ai="claude" data-kind="captions">ב-Claude</button>
+        </div>
+        <div class="ai-box" id="capPasteBox" hidden>
+          <p class="hint">העתיקו את התשובה עם הכיתובים והדביקו כאן — הם יישמרו להוקים לפי הסדר.</p>
+          <textarea id="capPaste" rows="4" placeholder="הדביקו כאן את הכיתובים"></textarea>
+          <button class="btn small wide" id="capPasteBtn">שמירת הכיתובים</button>
         </div>
         <div class="list editable" id="myHooks"></div>
       </div>
