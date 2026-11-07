@@ -100,7 +100,9 @@ export async function createPayment(user, { phone } = {}) {
     return { status: 'redirect', url: await growCreate(user, orderId, amount), orderId, sameTab: true };
   }
   if (mode === 'link') {
-    const url = config.payments.link
+    const promoActive = Boolean(currentPrice().promoEndsAt);
+    const base = !promoActive && config.payments.linkAfterPromo ? config.payments.linkAfterPromo : config.payments.link;
+    const url = base
       .replaceAll('{email}', encodeURIComponent(user.email))
       .replaceAll('{name}', encodeURIComponent(user.name || ''))
       .replaceAll('{order}', String(orderId));
@@ -150,6 +152,16 @@ export async function growNotify(query, body) {
 }
 
 /** Универсальное подтверждение оплаты (Make / Zapier / любой провайдер) по общему секрету. */
+/** Достаёт e-mail покупателя из уведомления (разные провайдеры называют поле по-разному). */
+export function findEmail(p) {
+  const flat = { ...p, ...(p?.data && typeof p.data === 'object' ? p.data : {}) };
+  for (const k of ['email', 'payerEmail', 'payer_email', 'customer_email', 'customerEmail', 'Email']) {
+    if (typeof flat[k] === 'string' && flat[k].includes('@')) return flat[k];
+  }
+  const any = JSON.stringify(p || {}).match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  return any ? any[0] : '';
+}
+
 export function confirmByWebhook({ secret, email, order }) {
   if (!config.payments.webhookSecret || !safeEqual(secret || '', config.payments.webhookSecret)) {
     throw Object.assign(new Error('forbidden'), { status: 403 });

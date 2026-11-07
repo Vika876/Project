@@ -39,3 +39,10 @@ test('уведомление Grow: без подписи отклоняется,
   assert.equal(one('SELECT has_access FROM users WHERE id = ?', u).has_access, 1);
   assert.equal(one('SELECT status FROM orders WHERE id = ?', o).status, 'paid');
 });
+
+test('e-mail покупателя находится в разных форматах уведомлений', async () => {
+  const { findEmail } = await import('../server/payments.js');
+  assert.equal(findEmail({ email: 'a@b.co' }), 'a@b.co');
+  assert.equal(findEmail({ data: { payerEmail: 'x@y.co.il' } }), 'x@y.co.il');
+  assert.equal(findEmail({ data: { customer: { mail: 'deep@z.com' } } }), 'deep@z.com');
+});

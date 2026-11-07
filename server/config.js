@@ -53,6 +53,8 @@ export const config = {
     // demo   — доступ открывается сразу (только для тестов!).
     mode: env('PAYMENT_MODE', 'manual'),
     link: env('PAYMENT_LINK', ''),
+    // Ссылка на оплату по обычной цене — включится сама после окончания акции (если пусто — остаётся PAYMENT_LINK)
+    linkAfterPromo: env('PAYMENT_LINK_AFTER_PROMO', ''),
     // Секрет для вебхука /api/pay/webhook?secret=...&email=... (подтверждение оплаты от провайдера/Make/Zapier)
     webhookSecret: env('PAYMENT_WEBHOOK_SECRET', ''),
     grow: {

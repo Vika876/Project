@@ -10,7 +10,7 @@ import {
   requireAdmin, requireUser, sameOrigin, verifyPassword,
 } from './auth.js';
 import { batchDir, dropVideoCache, kick, makeThumb, probe, queueStats, rmrf, startRenderer } from './render.js';
-import { confirmByWebhook, createPayment, grantAccess, growNotify, paymentMode } from './payments.js';
+import { confirmByWebhook, createPayment, findEmail, grantAccess, growNotify, paymentMode } from './payments.js';
 import { aiCaptions, aiHooks, copyablePrompt } from './ai.js';
 import { streamZip } from './zip.js';
 
@@ -428,9 +428,10 @@ app.post('/api/pay/grow/notify', express.urlencoded({ extended: true }), async (
   res.json({ ok });
 });
 
-app.post('/api/pay/webhook', express.urlencoded({ extended: false }), (req, res) => {
-  const p = { ...req.query, ...(req.body || {}) };
-  const ok = confirmByWebhook({ secret: p.secret, email: p.email || p.customer_email || p.payer_email, order: p.order });
+app.post('/api/pay/webhook', express.urlencoded({ extended: true }), (req, res) => {
+  const p = { ...(req.body || {}), ...req.query };
+  console.log('[webhook] оплата', findEmail(p) || '(без e-mail)');
+  const ok = confirmByWebhook({ secret: req.query.secret, email: findEmail(p), order: req.query.order });
   res.json({ ok });
 });
 
