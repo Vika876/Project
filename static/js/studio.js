@@ -318,56 +318,103 @@ $('tbFull').onclick = () => {
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
 function visible(el) { const r = el?.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
-function fly(el, from, to, { duration = 900, scaleTo = 0.2, fade = true } = {}) {
+function fly(el, from, to, { duration = 900, scaleTo = 0.2, fade = true, from: scaleFrom = 1 } = {}) {
   if (reduceMotion) { el.remove(); return Promise.resolve(); }
   Object.assign(el.style, { left: `${from.x - from.w / 2}px`, top: `${from.y - from.h / 2}px`, width: `${from.w}px`, height: `${from.h}px` });
   document.body.appendChild(el);
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const arc = -Math.min(120, Math.abs(dx) * 0.25 + 40);
+  const arc = -Math.min(90, Math.abs(dx) * 0.15 + 20);
   const anim = el.animate([
-    { transform: 'translate(0,0) scale(1)', opacity: 1 },
-    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arc}px) scale(${(1 + scaleTo) / 2})`, opacity: 1, offset: 0.55 },
+    { transform: `translate(0,0) scale(${scaleFrom})`, opacity: 1 },
+    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arc}px) scale(${(scaleFrom + scaleTo) / 2})`, opacity: 1, offset: 0.55 },
     { transform: `translate(${dx}px, ${dy}px) scale(${scaleTo})`, opacity: fade ? 0 : 1 },
   ], { duration, easing: 'cubic-bezier(.45,.05,.3,1)' });
   return anim.finished.then(() => el.remove(), () => el.remove());
 }
-function machinePoint() { const c = centerOf($('machine')); return { ...c, y: c.y - c.h * 0.05 }; }
+// вход машины — правое «ухо», выход — левое (поток справа налево, как читается иврит)
+function machineIn() { const c = centerOf($('machine').querySelector('.m-ear-r')); return { ...c, x: c.x - c.w * 0.2 }; }
+function machineOut() { const c = centerOf($('machine').querySelector('.m-ear-l')); return { ...c, x: c.x + c.w * 0.2 }; }
+function machineMid() { const c = centerOf($('machine')); return { ...c, y: c.y - c.h * 0.05 }; }
 function gulp() {
   const m = $('machine');
   m.classList.remove('gulp');
   void m.offsetWidth;
   m.classList.add('gulp');
 }
+// карточка «видео + хук», которая едет в машину
+function inputCard(hookText, thumb) {
+  const f = document.createElement('div');
+  f.className = 'fly reel-card';
+  if (thumb) f.style.backgroundImage = `url('${thumb}')`;
+  const t = document.createElement('span');
+  t.textContent = hookText;
+  f.appendChild(t);
+  return f;
+}
+function sizeFrom(el, w = 70) { const c = centerOf(el); return { ...c, w, h: w * 16 / 9 }; }
+
 function animateIn(hook, video) {
-  const target = machinePoint();
+  const target = machineIn();
   const hookEl = $('hookPick').querySelector(`[data-hook="${hook.id}"]`);
   const clipEl = $('clipPick').querySelector(`[data-id="${video.id}"]`);
   [hookEl, clipEl].forEach((e) => e?.classList.add('busy'));
-  setTimeout(() => [hookEl, clipEl].forEach((e) => e?.classList.remove('busy')), 1200);
+  setTimeout(() => [hookEl, clipEl].forEach((e) => e?.classList.remove('busy')), 1400);
+  // хук и видео по отдельности слетаются к входу машины…
   if (visible(hookEl)) {
     const f = document.createElement('div');
     f.className = 'fly hook';
     f.textContent = hook.text;
-    fly(f, centerOf(hookEl), target, { duration: 950 });
+    fly(f, centerOf(hookEl), target, { duration: 900, scaleTo: 0.35 });
   }
   if (visible(clipEl)) {
     const f = document.createElement('div');
     f.className = 'fly';
     if (video.thumb) f.style.backgroundImage = `url('${video.thumb}')`;
-    setTimeout(() => fly(f, centerOf(clipEl), target, { duration: 950 }).then(gulp), 150);
+    setTimeout(() => fly(f, centerOf(clipEl), target, { duration: 900, scaleTo: 0.35 }).then(gulp), 120);
   }
 }
 function animateOut(item, tile) {
-  if (!tile || reduceMotion) return;
+  if (reduceMotion) return;
+  const from = machineOut();
+  // …а готовый рилс (видео + текст) выезжает из правого «уха» и летит в сетку
+  if (!tile || !visible(tile)) {
+    const f = inputCard(item.hook, item.thumb);
+    const to = centerOf($('reels').closest('.s-card'));
+    fly(f, { ...from, w: 30, h: 53 }, { ...to, w: 70, h: 124 }, { duration: 900, scaleTo: 1.4, fade: true });
+    return;
+  }
   const to = centerOf(tile);
-  const from = machinePoint();
-  const f = document.createElement('div');
-  f.className = 'fly';
-  if (item.thumb) f.style.backgroundImage = `url('${item.thumb}')`;
+  const f = inputCard(item.hook, item.thumb);
   tile.style.visibility = 'hidden';
-  fly(f, { x: from.x, y: from.y, w: to.w, h: to.h }, to, { duration: 800, scaleTo: 1, fade: false }).then(() => { tile.style.visibility = ''; tile.classList.add('fresh'); });
+  fly(f, { x: from.x, y: from.y, w: to.w, h: to.h }, to, { duration: 850, scaleTo: 1, fade: false, from: 0.3 })
+    .then(() => { tile.style.visibility = ''; tile.classList.add('fresh'); });
 }
+
+// демо-режим: пока машина простаивает, она показывает, как работает
+let demoTimer = null;
+function demoTick() {
+  if (S.running || reduceMotion || document.hidden || $('machine').closest('[data-panel]').hidden) return;
+  const hooks = selectedHooks().length ? selectedHooks() : S.hooks;
+  const clips = S.videos.filter((v) => S.selClips.has(v.id)).length ? S.videos.filter((v) => S.selClips.has(v.id)) : S.videos;
+  const h = hooks[Math.floor(Math.random() * hooks.length)];
+  const v = clips[Math.floor(Math.random() * clips.length)];
+  const m = $('machine');
+  m.classList.add('working');
+  if (h && v) animateIn(h, v);
+  else {
+    // ещё нет своих материалов — летят «призрачные» карточки
+    const f = inputCard(h?.text || 'ההוק שלכם', v?.thumb);
+    f.classList.add('ghost');
+    const src = centerOf($('clipsPanel'));
+    fly(f, { ...src, w: 60, h: 107 }, machineIn(), { duration: 1000, scaleTo: 0.3 }).then(gulp);
+  }
+  setTimeout(() => {
+    animateOut({ hook: h?.text || 'רילס מוכן', thumb: v?.thumb }, null);
+    if (!S.running) setTimeout(() => !S.running && m.classList.remove('working'), 700);
+  }, 1300);
+}
+function startDemo() { if (!demoTimer) demoTimer = setInterval(demoTick, 2600); }
 
 // ---------- запуск машины ----------
 function shuffle(a) {
@@ -889,6 +936,7 @@ function initInspo() {
   $('unsupported').hidden = S.supported;
   await loadLibrary();
   ensureFonts().then(drawPreview);
+  startDemo();
   const tab = location.hash.slice(1);
   showTab(['hooks', 'inspo'].includes(tab) ? tab : 'machine');
 })();
