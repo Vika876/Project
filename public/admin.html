@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול — רילומט</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .stat b { display: block; font: 800 30px var(--font-head); color: var(--ink); }
+    .stat span { color: var(--muted); font-size: 14px; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+    th, td { text-align: start; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; }
+    .search { display: flex; gap: 8px; margin-bottom: 12px; }
+    .yes { color: var(--ok); font-weight: 700; }
+    .no { color: var(--muted); }
+  </style>
+</head>
+<body>
+<header class="appbar">
+  <a href="/" class="logo"><span>◆</span> <b>ניהול</b></a>
+  <nav class="tabs"><a class="btn small accent" href="/app">לאזור האישי</a></nav>
+</header>
+<main class="app">
+  <div class="stats" id="stats"></div>
+  <div class="panel" style="margin-bottom:16px">
+    <h2>משתמשים</h2>
+    <form class="search" id="searchForm"><input id="q" placeholder="חיפוש לפי אימייל או שם"><button class="btn small">חיפוש</button></form>
+    <div class="tbl-wrap"><table><thead><tr><th>אימייל</th><th>שם</th><th>הרשמה</th><th>גישה</th><th>סרטונים</th><th>הזמנה אחרונה</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+  </div>
+  <div class="panel">
+    <h2>הזמנות</h2>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>אימייל</th><th>סכום</th><th>סטטוס</th><th>אמצעי</th><th>נוצרה</th><th>שולמה</th></tr></thead><tbody id="orders"></tbody></table></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const date = (s) => (s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+  const ST = { pending: 'ממתינה', paid: 'שולמה', canceled: 'בוטלה' };
+  let cur = '₪';
+  const toast = (m, err) => { const t = $('toast'); t.textContent = m; t.className = `toast show${err ? ' error' : ''}`; setTimeout(() => (t.className = 'toast'), 3000); };
+  async function api(url, opts = {}) {
+    const r = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  async function loadStats() {
+    const s = await api('/api/admin/stats');
+    cur = s.currency || cur;
+    const modes = { link: 'קישור תשלום', manual: 'ידני', demo: 'דמו (ללא תשלום!)' };
+    $('stats').innerHTML = [
+      [s.users, 'משתמשים'], [s.paid, 'עם גישה'], [`${Number(s.revenue).toLocaleString('he-IL')} ${cur}`, 'הכנסות'],
+      [s.reels, 'סרטונים נערכו'], [`${s.queue.queued} / ${s.queue.active}`, 'בתור / בעבודה'], [modes[s.paymentMode] || s.paymentMode, 'מצב תשלום'],
+    ].map(([b, t]) => `<div class="stat"><b>${esc(b)}</b><span>${t}</span></div>`).join('');
+  }
+  async function loadUsers() {
+    const { users } = await api(`/api/admin/users?q=${encodeURIComponent($('q').value)}`);
+    $('users').innerHTML = users.map((u) => `<tr>
+      <td dir="ltr" style="text-align:end">${esc(u.email)}</td><td>${esc(u.name)}</td><td>${date(u.createdAt)}</td>
+      <td class="${u.hasAccess ? 'yes' : 'no'}">${u.hasAccess ? '✓ פעילה' : `ניסיון (${u.trialUsed})`}</td>
+      <td>${u.reels}</td><td>${ST[u.lastOrder] || '—'}</td>
+      <td>${u.isAdmin ? 'מנהל' : u.hasAccess
+        ? `<button class="btn small ghost" data-id="${u.id}" data-grant="0">לבטל גישה</button>`
+        : `<button class="btn small" data-id="${u.id}" data-grant="1">לתת גישה</button>`}</td></tr>`).join('') || '<tr><td colspan="7">לא נמצא</td></tr>';
+  }
+  async function loadOrders() {
+    const { orders } = await api('/api/admin/orders');
+    $('orders').innerHTML = orders.map((o) => `<tr><td>${o.id}</td><td dir="ltr" style="text-align:end">${esc(o.email)}</td><td>${o.amount} ${cur}</td>
+      <td>${ST[o.status] || o.status}</td><td>${esc(o.provider)}</td><td>${date(o.created_at)}</td><td>${date(o.paid_at)}</td></tr>`).join('') || '<tr><td colspan="7">אין הזמנות</td></tr>';
+  }
+  $('users').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-id]');
+    if (!b) return;
+    const grant = b.dataset.grant === '1';
+    if (!confirm(grant ? 'לתת גישה מלאה למשתמש?' : 'לבטל את הגישה?')) return;
+    try {
+      await api(`/api/admin/users/${b.dataset.id}/access`, { method: 'POST', body: JSON.stringify({ grant }) });
+      toast('עודכן');
+      loadUsers(); loadOrders(); loadStats();
+    } catch (err) { toast(err.message, true); }
+  });
+  $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); loadUsers(); });
+  loadStats().then(() => Promise.all([loadUsers(), loadOrders()])).catch((e) => toast(e.message, true));
+  setInterval(loadStats, 10000);
+</script>
+</body>
+</html>

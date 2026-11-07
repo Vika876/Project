@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>רילומט — עשרות רילסים בכמה דקות</title>
+  <meta name="description" content="שירות אונליין לעריכת רילסים בכמויות: הוקים × סרטונים מהגלריה = רילסים מוכנים עם טקסט. בלי ראש מדבר ובלי CapCut.">
+  <meta property="og:title" content="רילומט — עשרות רילסים בכמה דקות">
+  <meta property="og:description" content="הוקים × סרטונים מהגלריה = סדרה של רילסים מוכנים. בלי לצלם את עצמכם ובלי עריכה ידנית.">
+  <meta property="og:locale" content="he_IL">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/" class="logo"><span class="logo-dot">◆</span> <span data-brand>רילומט</span></a>
+  <nav>
+    <a href="#how">איך זה עובד</a>
+    <a href="#price">מחיר</a>
+    <a href="#faq">שאלות</a>
+  </nav>
+  <a href="/login" class="btn small ghost" id="topLogin">כניסה</a>
+</header>
+
+<!-- 1. HERO -->
+<section class="hero wrap">
+  <h1>עשרות רילסים בכמה דקות.<br><span class="soft">בלי לצלם את עצמכם.</span></h1>
+  <div class="hero-lead">
+    מעלים סרטונים שכבר יש לכם בגלריה, מוסיפים הוקים — <b>והמערכת מוסיפה את הטקסט ועורכת סדרה שלמה של רילסים מוכנים.</b> את ההוקים והכיתובים השיווקיים עוזר לכתוב סוכן AI מובנה, שמבוסס על מנגנונים מוכחים מסרטונים ויראליים.
+  </div>
+  <div class="hero-badges">
+    <div><b>0 ₪</b> על כל סרטון</div>
+    <div><b>0 שעות</b> ב-CapCut</div>
+  </div>
+
+  <!-- הדגמה: הוקים × סרטונים ← מכונה ← סדרה -->
+  <div class="demo" aria-label="הדגמה של עריכה בכמויות">
+    <div class="demo-inputs">
+      <div class="demo-card">
+        <div class="demo-title"><span>30</span> הוקים</div>
+        <div class="demo-sub">טקסטים שתופסים</div>
+        <div class="chips" id="demoChips"></div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-title"><span>30</span> סרטוני רקע</div>
+        <div class="demo-sub">קטעים מהחיים</div>
+        <div class="stack" id="demoStack"></div>
+      </div>
+    </div>
+    <div class="demo-arrow">⌄</div>
+    <div class="machine">
+      <div class="machine-icon">⚙</div>
+      <div class="machine-name" data-brand>רילומט</div>
+      <div class="machine-bar"><i id="demoBar"></i></div>
+      <div class="machine-status" id="demoStatus">עורכת רילסים…</div>
+    </div>
+    <div class="demo-arrow">⌄</div>
+    <div class="demo-grid" id="demoGrid"></div>
+    <div class="demo-count"><b id="demoCount">0</b><span>רילסים מוכנים<br>מההוקים והסרטונים שלכם</span></div>
+    <p class="demo-note">הדגמה: 30 הוקים × 30 סרטונים — עד 900 שילובים.</p>
+  </div>
+
+  <a href="#how" class="scroll-cue">מסרטונים ישנים — לתוכן חדש <span>↓</span></a>
+</section>
+
+<!-- 2. MOSAIC -->
+<section class="mosaic">
+  <div class="mosaic-bg" id="mosaicBg"></div>
+  <div class="mosaic-inner">
+    <div class="eyebrow light">תציצו בגלריה שלכם</div>
+    <div class="mosaic-phone">
+      <div class="phone ph city">
+        <div class="hook-overlay"><span>50 רילסים בערב אחד<br>מסרטונים ישנים 🤯</span><span>מראה לכם איך 👇</span></div>
+        <div class="views">▶ 87.2K</div>
+      </div>
+      <div class="comment c1">💬 רוצה!</div>
+      <div class="comment c2">💬 מילת קוד: <b>רילס</b></div>
+      <div class="comment c3">💬 איך זה עובד?</div>
+    </div>
+    <h2>הסרטונים בגלריה שלכם —<br>הם כבר תוכן מוכן.</h2>
+    <p>טיולים, נסיעות, רגעים מהעבודה, קפה ליד החלון. כל אלה הופכים לרקע לרילסים חדשים.</p>
+  </div>
+</section>
+
+<!-- 3. FOR WHOM -->
+<section class="wrap section">
+  <div class="eyebrow">למי זה מתאים</div>
+  <h2 class="big">זה בשבילכם, <span class="accent-text">אם…</span></h2>
+  <div class="pains">
+    <div>נמאס לכם לצלם <b>ראש מדבר</b> ולהקליט שוב ושוב.</div>
+    <div>אין לכם כוח לבזבז ערבים ב-<b>CapCut ובאפליקציות עריכה.</b></div>
+    <div>אתם משלמים לעורך <b>על כל סרטון</b> ומחכים שבועות.</div>
+    <div>אתם רוצים לעבוד עם לקוחות, ולא <b>לרקוד סביב האלגוריתם.</b></div>
+  </div>
+  <p class="pains-but">ובכל זאת אתם רוצים להעלות רילסים באופן קבוע — ממה שכבר יש לכם בטלפון.</p>
+</section>
+
+<!-- 4. HOW -->
+<section class="dark section" id="how">
+  <div class="wrap">
+    <div class="eyebrow light">שלושה צעדים</div>
+    <h2 class="big light">איך <span class="accent-light">זה עובד?</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">01</div>
+        <h3>מעלים סרטונים מהגלריה</h3>
+        <p>כל סרטון, אנכי או אופקי: טיולים, יומיום, תהליך העבודה. המערכת חותכת אותו אוטומטית ל-9:16.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">02</div>
+        <h3>מוסיפים הוקים וכיתובים</h3>
+        <p>כותבים בעצמכם, בוחרים מספריית הנוסחאות או מבקשים מסוכן ה-AI — הוא מתאים לנישה שלכם מנגנוני הוקים מסרטונים עם מאות אלפי צפיות.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">03</div>
+        <h3>המכונה עורכת סדרה</h3>
+        <p>משלבת כל הוק עם כל סרטון, מוסיפה את הטקסט ומחזירה קובץ ZIP עם רילסים מוכנים וכיתובים.</p>
+        <div class="pill">עובד ישר מהדפדפן</div>
+      </div>
+      <div class="step light-step">
+        <div class="eyebrow">ואז</div>
+        <h3>מפרסמים ובודקים מה עובד</h3>
+        <p>מעלים את הסרטונים כרילסים לניסיון, משווים צפיות, שמירות ותגובות — ומשכפלים את ההוקים שהקהל שלכם אוהב.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. EXAMPLES -->
+<section class="wrap section center">
+  <div class="eyebrow">התוצאה</div>
+  <h2 class="big">ככה נראים <span class="mark">רילסים מוכנים</span></h2>
+  <p class="sub">סרטון רגיל מהגלריה + הוק טקסט מעליו.</p>
+  <div class="examples">
+    <div class="phone ph sunset"><div class="hook-overlay"><span>איך הפסקתי לצלם את עצמי<br>וגדלתי ב-7,000 עוקבים 👇</span></div></div>
+    <div class="phone ph studio"><div class="hook-overlay"><span>תוכנית התוכן שלי לחודש<br>נבנית בערב אחד.<br>מראה לכם איך</span></div></div>
+    <div class="phone ph night"><div class="hook-overlay outline"><span>אם אין לכם זמן לרילסים —<br>תצפו עד הסוף</span></div></div>
+  </div>
+</section>
+
+<!-- 6. NOT FOR -->
+<section class="wrap section">
+  <div class="notfor">
+    <h2>למי זה לא מתאים</h2>
+    <p class="muted">השירות לא בשבילכם אם אתם צריכים:</p>
+    <ul class="xlist">
+      <li><b>לערוך ראש מדבר</b> — לחתוך שתיקות ולהדביק משפטים.</li>
+      <li><b>כתוביות אוטומטיות</b> — זיהוי דיבור וסנכרון עם הקול.</li>
+      <li><b>עריכה מורכבת</b> — מעברים, אפקטים, אנימציות ועשרות שכבות.</li>
+    </ul>
+    <div class="cando">
+      <h3>אז מה זה כן עושה?</h3>
+      <p>לוקח את הסרטונים שלכם, מוסיף הוקים טקסטואליים ומרכיב סדרה שלמה של רילסים מוכנים — עם כיתובים וקריאה לפעולה.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. MATH -->
+<section class="wrap section">
+  <div class="eyebrow">מתמטיקה פשוטה</div>
+  <h2 class="big">מ-5 סרטונים — <span class="accent-text">25 רילסים מוכנים.</span></h2>
+  <div class="math">
+    <div class="math-row">
+      <div><b>5</b><span>סרטוני רקע</span></div><i>×</i>
+      <div><b>5</b><span>הוקים</span></div><i>=</i>
+      <div class="hl"><b>25</b><span>רילסים מוכנים</span></div>
+    </div>
+    <div class="math-dark">
+      <div class="eyebrow light">סדרה של 25 רילסים</div>
+      <div class="math-big">בכמה דקות</div>
+      <p>המכונה עוברת על כל השילובים של סרטון × הוק ועורכת אותם במקביל. המהירות תלויה באורך הסרטונים ובעומס על השרת.</p>
+    </div>
+  </div>
+  <p class="center sub">יותר סרטונים והוקים — יותר וריאציות לבדיקה.</p>
+</section>
+
+<!-- 8. WHAT YOU GET -->
+<section class="dark section">
+  <div class="wrap">
+    <div class="eyebrow light">מה מקבלים</div>
+    <h2 class="big light"><span class="mark">מכונת רילסים</span> משלכם.</h2>
+    <p class="light-sub">אזור אישי שבו ההוקים, הסרטונים והסדרות המוכנות תמיד זמינים.</p>
+    <div class="features">
+      <div class="feature"><span>01</span><div><h3>עריכה בכמויות</h3><p>הוקים × סרטונים = עשרות סרטונים בהפעלה אחת. טקסט על רקע, באזור הבטוח של הרילס, ‎1080×1920.</p></div></div>
+      <div class="feature"><span>02</span><div><h3>מחולל הוקים</h3><p>ספריית נוסחאות מוכחות וסוכן AI שמתאים את המנגנונים לנישה שלכם.</p></div></div>
+      <div class="feature"><span>03</span><div><h3>כיתובים שמוכרים</h3><p>טקסטים לרילסים עם המסרים שלכם וקריאה לכתוב מילת קוד בתגובות.</p></div></div>
+      <div class="feature"><span>04</span><div><h3>אזור אישי</h3><p>ספריית סרטונים והוקים, היסטוריית סדרות והורדה בקובץ אחד.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FAQ -->
+<section class="wrap section" id="faq">
+  <div class="eyebrow">לפני הרכישה</div>
+  <h2 class="big">שאלות נפוצות</h2>
+  <div class="faq">
+    <details><summary>צריך להראות פנים או להקליט קול?</summary><p>לא. הרילסים נבנים מכל וידאו — נופים, תהליך עבודה, טיולים. פנים בפריים — רק אם בא לכם.</p></details>
+    <details><summary>אין לי סרטונים יפים. מה עושים?</summary><p>היופי פחות חשוב — ההוק הוא העיקר. מתאימים גם קטעים יומיומיים: כוס קפה, דרך, מחשב, נוף מהחלון. מספיקים 5–10 סרטונים קצרים לסדרה הראשונה.</p></details>
+    <details><summary>יש תשלומים נסתרים או מנוי?</summary><p>לא. התשלום חד-פעמי — הגישה לאזור האישי ולמכונה נשארת אצלכם. סוכן ה-AI כבר מובנה (עם מכסה יומית), ואם רוצים יותר — באזור האישי יש פרומפט מוכן למנוי Claude או ChatGPT שלכם.</p></details>
+    <details><summary>אפשר לעבוד מהטלפון?</summary><p>כן, השירות נפתח בדפדפן בכל מכשיר. אבל מהמחשב נוח יותר להעלות הרבה סרטונים ולהוריד את הקובץ.</p></details>
+    <details><summary>זה סתם אוסף פרומפטים?</summary><p>לא. זה שירות אונליין: ספריית סרטונים והוקים, מחולל טקסטים ומכונה שבאמת עורכת סרטונים ומחזירה קבצי mp4 מוכנים.</p></details>
+    <details><summary>כמה זמן נשמרים הסרטונים המוכנים?</summary><p id="faqRetention">הסדרות המוכנות נשמרות 7 ימים — הורידו את הקובץ ופרסמו בקצב שלכם. הסרטונים שהעליתם נשארים באזור האישי עד שתמחקו אותם.</p></details>
+    <details><summary>אפשר לנסות קודם?</summary><p id="faqTrial">כן, אחרי ההרשמה אפשר ליצור כמה סרטונים בחינם ולראות את התוצאה.</p></details>
+  </div>
+</section>
+
+<!-- 10. PRICE -->
+<section class="wrap section" id="price">
+  <div class="price-card">
+    <h2 class="big light">קבלו <span class="mark">גישה</span><br>עוד היום</h2>
+    <p class="light-sub">תשלום חד-פעמי — מכונת רילסים, מחולל הוקים וכיתובים באזור האישי שלכם.</p>
+    <div class="promo" id="promo" hidden>
+      <div class="eyebrow light">המחיר עד סוף המבצע</div>
+      <div class="timer" id="timer" dir="ltr">00:00:00</div>
+    </div>
+    <div class="price-row">
+      <s id="priceOld"></s>
+      <b id="priceNow"></b>
+    </div>
+    <div class="price-save" id="priceSave"></div>
+    <ul class="checks">
+      <li>עריכת רילסים בכמויות — בלי תשלום על כל סרטון</li>
+      <li>מחולל הוקים: 40 נוסחאות וסוכן AI</li>
+      <li>מחולל כיתובים שיווקיים עם מילת קוד</li>
+      <li>אזור אישי עם ספריית סרטונים והוקים</li>
+    </ul>
+    <a href="/register?buy=1" class="btn accent big-btn">לקבלת גישה</a>
+    <a href="/register" class="try-link" id="tryLink">או נסו קודם בחינם</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div><b data-brand>רילומט</b><div class="muted small" id="footerAuthor"></div></div>
+    <div class="footer-links">
+      <a href="/terms">תקנון</a>
+      <a href="/privacy">מדיניות פרטיות</a>
+      <a href="#" id="supportLink" hidden>תמיכה</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/js/landing.js"></script>
+</body>
+</html>
