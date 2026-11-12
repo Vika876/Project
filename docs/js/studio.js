@@ -43,7 +43,21 @@ async function copy(text) {
     c.querySelector('textarea').select();
   }
 }
-function download(blob, name) {
+// Внутри Claude (превью-артефакт) обычное скачивание заблокировано — там файл отдаётся
+// через возможность `downloads`. На обычном сайте этого объекта нет, и работает ссылка.
+const claudeDownloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function download(blob, name) {
+  const dl = await claudeDownloads;
+  if (dl) {
+    try {
+      await dl.save({ filename: name, data: blob });
+      toast('הקובץ נשמר');
+    } catch (err) {
+      if (err?.code === 'declined') return;
+      toast(err?.code === 'rate_limited' ? 'רגע, חלון שמירה אחר עוד פתוח' : 'לא הצלחנו לשמור את הקובץ כאן', true);
+    }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
