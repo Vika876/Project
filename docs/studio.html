@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>הסטודיו — Reels Mehonit</title>
+  <title>הסטודיו — רילס חכם</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Rubik:wght@700;800;900&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Rubik:wght@600;700;800;900&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/studio.css">
@@ -18,12 +18,14 @@
 
 <header class="s-head">
   <div class="s-brand">
-    <div class="s-tag"><span>◆</span> CONTENT · AUTOMATION</div>
-    <a href="index.html" class="s-logo">Reels <b data-brand-2>Mehonit</b></a>
-    <div class="s-sub">יוצרים יותר ממה שכבר יש לכם.</div>
+    <span class="s-icon" aria-hidden="true">▶</span>
+    <div>
+      <a href="index.html" class="s-logo">רילס <b>חכם</b></a>
+      <div class="s-sub">סטודיו לרילסים בכמויות</div>
+    </div>
   </div>
   <nav class="s-tabs" id="tabs">
-    <button data-tab="machine" class="on">⚙ המכונה</button>
+    <button data-tab="machine" class="on">⚙ המפעל</button>
     <button data-tab="hooks">✎ הוקים</button>
     <button data-tab="inspo">✧ השראה</button>
   </nav>
@@ -40,7 +42,7 @@
     <div class="s-col s-inputs">
       <div class="s-card" id="hooksPanel">
         <div class="s-card-head">
-          <div><h2>הוקים</h2><small>טקסטים שעוצרים גלילה</small></div>
+          <div><h2>✦ הוקים לרילסים</h2><small>טקסטים שעוצרים גלילה</small></div>
           <span class="s-count" id="hooksSel">0</span>
         </div>
         <div class="s-hooks" id="hookPick"></div>
@@ -53,7 +55,7 @@
       </div>
       <div class="s-card" id="clipsPanel">
         <div class="s-card-head">
-          <div><h2>סרטונים</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
+          <div><h2>✦ סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
           <span class="s-count" id="clipsSel">0</span>
         </div>
         <label class="drop s-drop" id="drop">
@@ -71,36 +73,38 @@
     </div>
 
     <div class="s-col s-center">
+      <button class="s-start" id="launch">
+        <span class="s-start-fill" id="mBarWrap" hidden><i id="mBar"></i></span>
+        <span class="s-start-label">▶ התחלת יצירה</span>
+      </button>
       <div class="m-wrap" id="machine">
-        <div class="m-flow in" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="m-flow out" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="m-glow"></div>
-        <div class="m-ear m-ear-r"></div>
-        <div class="m-ear m-ear-l"></div>
-        <div class="m-body">
-          <div class="m-cap"></div>
-          <div class="m-screen">
-            <div class="m-screen-tag">● CREATING REELS</div>
-            <div class="m-screen-name">REELS<br>MEHONIT</div>
-            <div class="m-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="m-rings"><i></i><i></i><i></i></div>
+        <div class="m-hopper" aria-hidden="true">
+          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
+          <div class="m-piston"><span>הוק + סרטון</span></div>
         </div>
-        <div class="m-base"></div>
-        <div class="m-floor"></div>
+        <div class="m-belt in" aria-hidden="true"><span></span></div>
+        <div class="m-belt out" aria-hidden="true"><span></span></div>
+        <div class="m-ear m-ear-r" aria-hidden="true"></div>
+        <div class="m-ear m-ear-l" aria-hidden="true"></div>
+        <div class="m-box">
+          <div class="m-box-in">
+            <div class="m-dots">✦ ✧ ✦</div>
+            <div class="m-title">יוצרת<br>רילסים<br><b>חכמים</b></div>
+            <div class="m-tag">SMART REELS</div>
+          </div>
+        </div>
+        <i class="m-spark s1"></i><i class="m-spark s2"></i><i class="m-spark s3"></i>
       </div>
       <div class="m-status" id="mStatus">מוכנה לעבודה</div>
       <div class="m-sub">הוק + סרטון נכנסים מימין · רילס מוכן יוצא משמאל</div>
-      <div class="m-bar" id="mBarWrap" hidden><i id="mBar"></i></div>
       <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
-      <button class="s-launch" id="launch">⚡ הפעלת המכונה</button>
       <div class="m-hint" id="launchHint"></div>
     </div>
 
     <div class="s-col s-out">
       <div class="s-card s-finished">
         <div class="s-card-head">
-          <div><h2>רילסים מוכנים</h2><small>כל הוק פוגש כל סרטון</small></div>
+          <div><h2>✦ רילסים מוכנים</h2><small>כל הוק פוגש כל סרטון</small></div>
           <span class="s-count" id="resCount">0</span>
         </div>
         <div class="s-reels" id="reels"></div>

@@ -346,17 +346,19 @@ function fly(el, from, to, { duration = 900, scaleTo = 0.2, fade = true, from: s
   ], { duration, easing: 'cubic-bezier(.45,.05,.3,1)' });
   return anim.finished.then(() => el.remove(), () => el.remove());
 }
-// вход машины — правое «ухо», выход — левое (поток справа налево, как читается иврит)
-function machineIn() { const c = centerOf($('machine').querySelector('.m-ear-r')); return { ...c, x: c.x - c.w * 0.2 }; }
-function machineOut() { const c = centerOf($('machine').querySelector('.m-ear-l')); return { ...c, x: c.x + c.w * 0.2 }; }
-function machineMid() { const c = centerOf($('machine')); return { ...c, y: c.y - c.h * 0.05 }; }
+// ---- путь по ленте: справа лента ведёт в машину, слева — из машины ----
+function rectPt(el, fx = 0.5, fy = 0.5) { const r = el.getBoundingClientRect(); return { x: r.left + r.width * fx, y: r.top + r.height * fy, w: r.width, h: r.height }; }
+function beltIn() { const b = $('machine').querySelector('.m-belt.in'); return { start: rectPt(b, 1, 0.1), end: rectPt(b, 0, 0.1) }; }
+function beltOut() { const b = $('machine').querySelector('.m-belt.out'); return { start: rectPt(b, 1, 0.1), end: rectPt(b, 0, 0.1) }; }
+function machineIn() { return beltIn().end; }
+function machineOut() { return beltOut().start; }
 function gulp() {
   const m = $('machine');
   m.classList.remove('gulp');
   void m.offsetWidth;
   m.classList.add('gulp');
 }
-// карточка «видео + хук», которая едет в машину
+// карточка «видео + хук»
 function inputCard(hookText, thumb) {
   const f = document.createElement('div');
   f.className = 'fly reel-card';
@@ -366,42 +368,57 @@ function inputCard(hookText, thumb) {
   f.appendChild(t);
   return f;
 }
-function sizeFrom(el, w = 70) { const c = centerOf(el); return { ...c, w, h: w * 16 / 9 }; }
+/** Полёт по точкам: pts — [{x,y}], размер элемента — size; scales — масштаб в каждой точке. */
+function flyPath(el, pts, { size, scales, duration = 1600, fadeEnd = true, offsets } = {}) {
+  if (reduceMotion) { el.remove(); return Promise.resolve(); }
+  const p0 = pts[0];
+  Object.assign(el.style, { left: `${p0.x - size.w / 2}px`, top: `${p0.y - size.h / 2}px`, width: `${size.w}px`, height: `${size.h}px` });
+  document.body.appendChild(el);
+  const frames = pts.map((p, i) => ({
+    transform: `translate(${p.x - p0.x}px, ${p.y - p0.y}px) scale(${scales ? scales[i] : 1})`,
+    opacity: fadeEnd && i === pts.length - 1 ? 0 : 1,
+    ...(offsets ? { offset: offsets[i] } : {}),
+  }));
+  return el.animate(frames, { duration, easing: 'ease-in-out' }).finished.then(() => el.remove(), () => el.remove());
+}
+const CARD = { w: 54, h: 96 };
 
 function animateIn(hook, video) {
-  const target = machineIn();
   const hookEl = $('hookPick').querySelector(`[data-hook="${hook.id}"]`);
   const clipEl = $('clipPick').querySelector(`[data-id="${video.id}"]`);
   [hookEl, clipEl].forEach((e) => e?.classList.add('busy'));
-  setTimeout(() => [hookEl, clipEl].forEach((e) => e?.classList.remove('busy')), 1400);
-  // хук и видео по отдельности слетаются к входу машины…
+  setTimeout(() => [hookEl, clipEl].forEach((e) => e?.classList.remove('busy')), 1600);
+  const belt = beltIn();
+  const lift = (p) => ({ x: p.x, y: p.y - CARD.h * 0.42 });
+  // хук прыгает в воронку сверху
   if (visible(hookEl)) {
     const f = document.createElement('div');
     f.className = 'fly hook';
     f.textContent = hook.text;
-    fly(f, centerOf(hookEl), target, { duration: 900, scaleTo: 0.35 });
+    const hop = rectPt($('machine').querySelector('.m-hopper'), 0.5, 0.2);
+    const from = centerOf(hookEl);
+    flyPath(f, [from, { x: (from.x + hop.x) / 2, y: Math.min(from.y, hop.y) - 60 }, hop], { size: { w: from.w, h: from.h }, scales: [1, 0.6, 0.25], duration: 1100 });
   }
+  // видео едет к началу ленты, потом по ленте в машину
   if (visible(clipEl)) {
-    const f = document.createElement('div');
-    f.className = 'fly';
-    if (video.thumb) f.style.backgroundImage = `url('${video.thumb}')`;
-    setTimeout(() => fly(f, centerOf(clipEl), target, { duration: 900, scaleTo: 0.35 }).then(gulp), 120);
+    const f = inputCard(hook.text, video.thumb);
+    const from = centerOf(clipEl);
+    flyPath(f, [from, lift(belt.start), lift(belt.end)], { size: CARD, scales: [1, 1, 0.7], offsets: [0, 0.4, 1], duration: 1700 }).then(gulp);
   }
 }
 function animateOut(item, tile) {
   if (reduceMotion) return;
-  const from = machineOut();
-  // …а готовый рилс (видео + текст) выезжает из правого «уха» и летит в сетку
+  const belt = beltOut();
+  const lift = (p) => ({ x: p.x, y: p.y - CARD.h * 0.42 });
+  const f = inputCard(item.hook, item.thumb);
   if (!tile || !visible(tile)) {
-    const f = inputCard(item.hook, item.thumb);
     const to = centerOf($('reels').closest('.s-card'));
-    fly(f, { ...from, w: 30, h: 53 }, { ...to, w: 70, h: 124 }, { duration: 900, scaleTo: 1.4, fade: true });
+    flyPath(f, [lift(belt.start), lift(belt.end), to], { size: CARD, scales: [0.7, 1, 1.2], offsets: [0, 0.55, 1], duration: 1500 });
     return;
   }
   const to = centerOf(tile);
-  const f = inputCard(item.hook, item.thumb);
   tile.style.visibility = 'hidden';
-  fly(f, { x: from.x, y: from.y, w: to.w, h: to.h }, to, { duration: 850, scaleTo: 1, fade: false, from: 0.3 })
+  flyPath(f, [lift(belt.start), lift(belt.end), to], { size: CARD, scales: [0.7, 1, to.w / CARD.w], offsets: [0, 0.55, 1], duration: 1500, fadeEnd: false })
     .then(() => { tile.style.visibility = ''; tile.classList.add('fresh'); });
 }
 
@@ -421,14 +438,15 @@ function demoTick() {
     const f = inputCard(h?.text || 'ההוק שלכם', v?.thumb);
     f.classList.add('ghost');
     const src = centerOf($('clipsPanel'));
-    fly(f, { ...src, w: 60, h: 107 }, machineIn(), { duration: 1000, scaleTo: 0.3 }).then(gulp);
+    const belt = beltIn();
+    flyPath(f, [src, { x: belt.start.x, y: belt.start.y - CARD.h * 0.42 }, { x: belt.end.x, y: belt.end.y - CARD.h * 0.42 }], { size: CARD, scales: [1, 1, 0.7], offsets: [0, 0.4, 1], duration: 1700 }).then(gulp);
   }
   setTimeout(() => {
     animateOut({ hook: h?.text || 'רילס מוכן', thumb: v?.thumb }, null);
     if (!S.running) setTimeout(() => !S.running && m.classList.remove('working'), 700);
-  }, 1300);
+  }, 1900);
 }
-function startDemo() { if (!demoTimer) demoTimer = setInterval(demoTick, 2600); }
+function startDemo() { if (!demoTimer) demoTimer = setInterval(demoTick, 3400); }
 
 // ---------- запуск машины ----------
 function shuffle(a) {
@@ -940,7 +958,8 @@ function initInspo() {
   document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = SITE.brand));
   document.title = `הסטודיו — ${SITE.brand}`;
   const [w1, ...rest] = SITE.brand.split(' ');
-  document.querySelector('.s-logo').innerHTML = `${esc(w1)} <b>${esc(rest.join(' '))}</b>`;
+  const logo = document.querySelector('.s-logo');
+  if (logo) logo.innerHTML = `${esc(w1)} <b>${esc(rest.join(' '))}</b>`;
   updateFormula();
   loadFields();
   initInspo();

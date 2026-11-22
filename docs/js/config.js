@@ -1,6 +1,6 @@
 // ===== Настройки сайта (меняются здесь, без сервера) =====
 export const SITE = {
-  brand: 'Reels Mehonit',
+  brand: 'רילס חכם',
   // Цены в шекелях. До promoEndsAt действует promoPrice (и идёт таймер), потом — price.
   price: 247,
   promoPrice: 147,
