@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ברוכים הבאים — רילס חכם</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    body { background: var(--bg); }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 900 26px 'Rubik', var(--font-head); color: var(--text); text-decoration: none; }
+    .brand b { color: var(--accent-ink); }
+    .brand i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-ink); color: #fff; display: grid; place-items: center; font-size: 16px; }
+    .hero { background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 30px 24px; margin: 26px 0; text-align: center; box-shadow: var(--shadow); }
+    .hero h1 { font: 900 clamp(30px, 6vw, 44px)/1.15 'Rubik', var(--font-head); color: var(--text); }
+    .hero h1 b { color: var(--accent-ink); }
+    .hero p { color: var(--muted); font-size: 18px; margin: 12px 0 22px; }
+    .big { font-size: 20px; padding: 18px 40px; }
+    .save { font-size: 14px; color: var(--muted); margin-top: 14px; }
+    .save b { color: var(--text); }
+    h2 { font-size: 26px; font-weight: 800; color: var(--text); margin: 34px 0 14px; }
+    ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: s; }
+    ol.steps li { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 16px 18px; padding-inline-start: 64px; position: relative; counter-increment: s; }
+    ol.steps li::before { content: counter(s); position: absolute; inset-inline-start: 16px; top: 14px; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-ink); color: #fff; font: 800 16px 'Rubik', var(--font-head); display: grid; place-items: center; }
+    ol.steps b { display: block; font-size: 17px; margin-bottom: 2px; }
+    ol.steps span { color: var(--muted); }
+    .tips { background: var(--accent); border-radius: 18px; padding: 18px 20px; }
+    .tips ul { margin: 8px 0 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+    .support { text-align: center; color: var(--muted); margin-top: 30px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="brand" href="index.html"><i>▶</i> רילס <b>חכם</b></a>
+
+  <section class="hero">
+    <h1>תודה! הגישה שלכם <b>מוכנה</b> 🎉</h1>
+    <p>הסטודיו עובד ישר בדפדפן — בלי התקנה ובלי הרשמה.</p>
+    <a class="btn accent big" href="studio.html" id="studioLink">▶ כניסה לסטודיו</a>
+    <div class="save">שמרו את הקישור לסטודיו במועדפים: <b dir="ltr" id="studioUrl"></b></div>
+  </section>
+
+  <h2>10 רילסים ראשונים ב-5 דקות</h2>
+  <ol class="steps">
+    <li><b>פותחים את הסטודיו במחשב, ב-Chrome או Edge</b><span>אפשר גם מהטלפון (Chrome באנדרואיד, Safari ב-iOS 17 ומעלה), אבל מהמחשב מהיר ונוח יותר.</span></li>
+    <li><b>לשונית "הוקים" ← ממלאים כמה שורות על הנישה שלכם</b><span>לוחצים "יצירה לפי נוסחאות" ומסמנים את ההוקים שאהבתם. אפשר גם לפתוח את סוכן ה-AI ב-ChatGPT או ב-Claude ולהדביק את התשובה.</span></li>
+    <li><b>לשונית "המפעל" ← מוסיפים 3–5 סרטונים מהגלריה</b><span>קטעים קצרים מהיומיום: קפה, טיול, עבודה, נוף. הסרטונים לא נשלחים לשום שרת.</span></li>
+    <li><b>"עיצוב הטקסט" ← בוחרים רקע, גופן ומיקום</b><span>או בלשונית "השראה" מעלים צילום מסך של רילס שאהבתם — והסטודיו יעתיק את הסגנון.</span></li>
+    <li><b>לוחצים "התחלת יצירה" ומורידים</b><span>הרילסים המוכנים מופיעים משמאל. לוחצים על רילס כדי להוריד mp4, או "להוריד הכול" לקובץ ZIP עם כל הסרטונים והכיתובים.</span></li>
+  </ol>
+
+  <h2>טיפים</h2>
+  <div class="tips">
+    <b>איך להוציא מזה את המקסימום:</b>
+    <ul>
+      <li>מעלים את הרילסים כ"רילסים לניסיון" ובודקים אילו הוקים מקבלים הכי הרבה צפיות ושמירות.</li>
+      <li>את ההוקים המנצחים משלבים עם סרטונים חדשים — וכך כל שבוע יש סדרה חדשה.</li>
+      <li>אורך מומלץ: 6–8 שניות. מוזיקה טרנדית מוסיפים כבר באינסטגרם.</li>
+      <li>ההוקים, הסרטונים והסגנונות נשמרים בדפדפן — חשוב להיכנס מאותו מחשב ומאותו דפדפן.</li>
+    </ul>
+  </div>
+
+  <p class="support" id="support">שאלות? כתבו לנו ונשמח לעזור.</p>
+</main>
+<script type="module">
+  import { SITE } from './js/config.js';
+  const url = new URL('studio.html', location.href).href;
+  document.getElementById('studioUrl').textContent = url;
+  if (SITE.supportContact) {
+    const p = document.getElementById('support');
+    p.innerHTML = '';
+    p.append('שאלות? ');
+    const a = Object.assign(document.createElement('a'), { href: SITE.supportContact, textContent: 'כתבו לנו', target: '_blank', rel: 'noopener' });
+    p.append(a, ' ונשמח לעזור.');
+  }
+</script>
+</body>
+</html>

@@ -29,7 +29,7 @@ import { SITE, currentPrice } from './config.js';
 
     const brand = c.brand.name;
     document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = brand));
-    document.title = document.title.replace('Reels Mehonit', brand);
+    document.title = document.title.replace('רילס חכם', brand);
     CUR = c.price.currency || '₪';
     $('priceNow').textContent = fmt(c.price.current);
     if (c.price.old > c.price.current) {
@@ -52,7 +52,7 @@ import { SITE, currentPrice } from './config.js';
         const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
         const d = Math.floor(s / 86400);
         const hms = [Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60].map((x) => String(x).padStart(2, '0')).join(':');
-        $('timer').textContent = d ? `${d}d ${hms}` : hms;
+        $('timer').textContent = d ? `${d} ימים · ${hms}` : hms;
         if (s === 0) $('promo').hidden = true;
       };
       tick();
