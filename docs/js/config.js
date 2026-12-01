@@ -10,8 +10,8 @@ export const SITE = {
   paymentLink: '',
   paymentLinkAfterPromo: '',
   // Куда писать клиентам (WhatsApp / Telegram / e-mail), необязательно
-  supportContact: '',
-  author: '',
+  supportContact: 'mailto:vikijob8@gmail.com',
+  author: 'ויקטוריה פרידמן · vikijob8@gmail.com',
   // Сколько дней «хранить» — в версии без сервера ролики живут в браузере до перезагрузки страницы
 };
 
