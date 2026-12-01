@@ -7,7 +7,7 @@ export const SITE = {
   promoEndsAt: '2026-12-08T23:59:59+02:00', // дата окончания акции (время Израиля); '' — без акции
   currency: '₪',
   // Ссылки на оплату Grow: по акции и по обычной цене (включится сама после акции)
-  paymentLink: '',
+  paymentLink: 'https://vikadub.gumroad.com/l/reels-hacham',
   paymentLinkAfterPromo: '',
   // Куда писать клиентам (WhatsApp / Telegram / e-mail), необязательно
   supportContact: 'mailto:vikijob8@gmail.com',
