@@ -1,21 +1,21 @@
 /* Тема «רילס חכם»: светлый тёплый фон и коралловый акцент — как в студии. Подключается последней. */
 :root {
-  --ink: #2a1d22;
-  --ink-2: #3a2a30;
-  --ink-3: #54404a;
-  --text: #1f1a1c;
-  --muted: #85797e;
-  --accent: #fde0e8;
-  --accent-2: #f7b9c9;
-  --accent-ink: #e8486f;
-  --bg: #f8f4f0;
-  --card: #f6ebe7;
-  --line: #ecdfd8;
-  --shadow: 0 18px 40px -22px rgba(90, 40, 55, .35);
+  --ink: #0b1f4d;
+  --ink-2: #12306e;
+  --ink-3: #1c3f85;
+  --text: #0f1b33;
+  --muted: #6b7a90;
+  --accent: #dbeafe;
+  --accent-2: #bfdbfe;
+  --accent-ink: #2563eb;
+  --bg: #f4f8ff;
+  --card: #eaf2fe;
+  --line: #e1eaf7;
+  --shadow: 0 18px 40px -22px rgba(15, 40, 90, .35);
 }
 body { background: var(--bg); }
 .btn.accent { background: var(--accent-ink); color: #fff; }
-.btn.accent:hover { box-shadow: 0 14px 30px -12px rgba(232, 72, 111, .8); }
+.btn.accent:hover { box-shadow: 0 14px 30px -12px rgba(37, 99, 235, .8); }
 .logo-dot { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-ink); color: #fff !important; font-size: 13px; }
 .hero h1 .soft, .accent-text { color: var(--accent-ink); }
 .hero-lead { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -24,21 +24,21 @@ body { background: var(--bg); }
 .chip { background: var(--accent-ink); color: #fff; }
 .demo-arrow { color: var(--accent-ink); }
 /* машина в демо — белая «фабрика» с коралловой рамкой */
-.machine { background: #fff; color: var(--text); border: 2px solid #f0c9d3; box-shadow: 0 22px 40px -20px rgba(90, 40, 55, .45), inset 0 0 0 6px #fff7f9; }
+.machine { background: #fff; color: var(--text); border: 2px solid #c7dcfb; box-shadow: 0 22px 40px -20px rgba(15, 40, 90, .45), inset 0 0 0 6px #f5f9ff; }
 .machine-icon { color: var(--accent-ink); }
 .machine-name { color: var(--text); }
-.machine-bar { background: #f6dde4; }
+.machine-bar { background: #dce9fc; }
 .machine-bar i { background: var(--accent-ink); }
 .machine-status { color: var(--accent-ink); }
 .demo-count b { color: var(--accent-ink); }
 .scroll-cue { color: var(--accent-ink); }
 /* тёмные секции — тёплый тёмный, акцент коралловый */
 .dark, .mosaic { background: var(--ink); }
-.mosaic::before { background: linear-gradient(180deg, rgba(42,29,34,.55), rgba(42,29,34,.85)); }
-.eyebrow.light, .accent-light { color: #ff9db5; }
-.step, .feature { background: var(--ink-2); border-color: #4a363d; }
-.step p, .feature p, .light-sub, .math-dark p { color: #d9c9cf; }
-.step-n, .feature > span { color: #ff9db5; }
+.mosaic::before { background: linear-gradient(180deg, rgba(11, 31, 77, .55), rgba(11, 31, 77, .85)); }
+.eyebrow.light, .accent-light { color: #7cc4ff; }
+.step, .feature { background: var(--ink-2); border-color: #1f3f80; }
+.step p, .feature p, .light-sub, .math-dark p { color: #c8d6ee; }
+.step-n, .feature > span { color: #7cc4ff; }
 .feature > span { background: var(--ink-3); }
 .light-step { background: #fff; border: 0; }
 .light-step .eyebrow { color: var(--accent-ink); }
@@ -50,8 +50,8 @@ body { background: var(--bg); }
 .math-row .hl b, .math-row i { color: var(--accent-ink); }
 .math-dark { background: var(--ink); }
 .price-card { background: var(--ink); }
-.price-row b, .timer { color: #ff9db5; }
+.price-row b, .timer { color: #7cc4ff; }
 .checks li::before { background: var(--accent-ink); color: #fff; }
 .mark { background: var(--accent-2); color: var(--ink); }
 .faq summary::after { color: var(--accent-ink); }
-.topbar { background: rgba(248, 244, 240, .9); }
+.topbar { background: rgba(244, 248, 255, .9); }

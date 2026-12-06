@@ -264,6 +264,7 @@ function updateFormula() {
   $('launchHint').textContent = S.supported ? hint : 'הדפדפן הזה לא תומך בעריכה — פתחו ב-Chrome או Edge.';
   const off = n === 0 || Boolean(S.running) || !S.supported;
   $('launch').disabled = off;
+  pvIdle();
   $('tbRun').disabled = off;
   $('tbRun').hidden = Boolean(S.running);
   $('tbStop').hidden = !S.running;
@@ -395,7 +396,7 @@ function animateIn(hook, video) {
     const f = document.createElement('div');
     f.className = 'fly hook';
     f.textContent = hook.text;
-    const hop = rectPt($('machine').querySelector('.m-hopper'), 0.5, 0.2);
+    const hop = rectPt($('mPhone'), 0.5, 0.06);
     const from = centerOf(hookEl);
     flyPath(f, [from, { x: (from.x + hop.x) / 2, y: Math.min(from.y, hop.y) - 60 }, hop], { size: { w: from.w, h: from.h }, scales: [1, 0.6, 0.25], duration: 1100 });
   }
@@ -424,6 +425,37 @@ function animateOut(item, tile) {
 
 // демо-режим: пока машина простаивает, она показывает, как работает
 let demoTimer = null;
+// ---------- превью в центре: телефон показывает, как будет выглядеть рилс ----------
+const PV = { urls: new Map(), lastSwap: 0, hold: 0 };
+function clipUrl(v) { if (!PV.urls.has(v.id)) PV.urls.set(v.id, URL.createObjectURL(v.blob)); return PV.urls.get(v.id); }
+function pvSet(src, poster, text, label) {
+  const vid = $('pvVideo');
+  if (src) {
+    if (vid.dataset.src !== src) { vid.dataset.src = src; vid.poster = poster || ''; vid.src = src; vid.play().catch(() => {}); }
+    vid.hidden = false;
+  } else { vid.pause(); vid.removeAttribute('src'); vid.dataset.src = ''; vid.hidden = true; }
+  const c = $('pvText');
+  if (text) { drawOverlay(c, text, S.style); c.hidden = false; } else c.hidden = true;
+  $('pvEmpty').hidden = Boolean(src || text);
+  $('pvLabel').textContent = label;
+}
+function pvShowPair(h, v) {
+  if (S.running || Date.now() < PV.hold) return;
+  pvSet(v ? clipUrl(v) : null, v?.thumb, h?.text || null, 'תצוגה מקדימה');
+}
+function pvIdle() {
+  if (S.running || Date.now() < PV.hold) return;
+  const hooks = selectedHooks();
+  const clips = S.videos.filter((x) => S.selClips.has(x.id));
+  if (!hooks.length && !clips.length) return pvSet(null, null, null, 'תצוגה מקדימה');
+  pvShowPair(hooks[0], clips[0]);
+}
+function pvDone(item, run) {
+  if (Date.now() - PV.lastSwap < 1200 && run.done < run.total) return;
+  PV.lastSwap = Date.now();
+  pvSet(item.url, item.thumb, null, `✓ מוכן · ${run.done}/${run.total}`);
+}
+
 function demoTick() {
   if (S.running || reduceMotion || document.hidden || $('machine').closest('[data-panel]').hidden) return;
   const hooks = selectedHooks().length ? selectedHooks() : S.hooks;
@@ -432,7 +464,7 @@ function demoTick() {
   const v = clips[Math.floor(Math.random() * clips.length)];
   const m = $('machine');
   m.classList.add('working');
-  if (h && v) animateIn(h, v);
+  if (h && v) { animateIn(h, v); setTimeout(() => pvShowPair(h, v), 1700); }
   else {
     // ещё нет своих материалов — летят «призрачные» карточки
     const f = inputCard(h?.text || 'ההוק שלכם', v?.thumb);
@@ -507,13 +539,16 @@ async function launch() {
         run.failed++;
       }
       const tile = renderItem(item);
-      if (item.status === 'done') animateOut(item, tile);
+      if (item.status === 'done') { animateOut(item, tile); pvDone(item, run); }
     });
   } finally {
     clearInterval(timer);
     const secs = Math.round((Date.now() - run.started) / 1000);
     S.running = null;
     S.lastRun = { done: run.done, secs };
+    PV.hold = Date.now() + 8000;
+    const last = [...run.items].reverse().find((i) => i.status === 'done');
+    if (last) pvSet(last.url, last.thumb, null, `✓ ${nReels(run.done)} מוכנים`);
     $('machine').classList.remove('working');
     renderRunState();
     updateFormula();
@@ -531,6 +566,8 @@ function renderRunState() {
     $('mBarWrap').hidden = true;
     $('mStatus').textContent = S.lastRun?.done ? `מוכן · ${nReels(S.lastRun.done)}` : 'מוכנה לעבודה';
     $('tbMeta').textContent = S.lastRun?.done ? `${S.lastRun.done} reels · ${S.lastRun.secs} sec` : '';
+    $('mStats').hidden = !S.lastRun?.done;
+    if (S.lastRun?.done) { $('msTime').textContent = mmss(S.lastRun.secs); $('msDone').textContent = S.lastRun.done; $('msLeft').textContent = 0; }
     return;
   }
   const finished = run.done + run.failed;
@@ -539,7 +576,12 @@ function renderRunState() {
   $('mBar').style.width = `${(((finished + partial) / run.total) * 100).toFixed(1)}%`;
   $('mStatus').textContent = `עורכת רילסים… ${finished} / ${run.total}`;
   $('tbMeta').textContent = `${finished}/${run.total} reels · ${Math.round((Date.now() - run.started) / 1000)} sec`;
+  $('mStats').hidden = false;
+  $('msTime').textContent = mmss((Date.now() - run.started) / 1000);
+  $('msDone').textContent = run.done;
+  $('msLeft').textContent = run.total - finished;
 }
+function mmss(sec) { sec = Math.floor(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
 
 // ---------- готовые рилсы ----------
 function tileHtml(r) {

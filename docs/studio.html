@@ -78,24 +78,23 @@
         <span class="s-start-label">▶ התחלת יצירה</span>
       </button>
       <div class="m-wrap" id="machine">
-        <div class="m-hopper" aria-hidden="true">
-          <i class="a1"></i><i class="a2"></i><i class="a3"></i>
-          <div class="m-piston"><span>הוק + סרטון</span></div>
-        </div>
         <div class="m-belt in" aria-hidden="true"><span></span></div>
         <div class="m-belt out" aria-hidden="true"><span></span></div>
         <div class="m-ear m-ear-r" aria-hidden="true"></div>
         <div class="m-ear m-ear-l" aria-hidden="true"></div>
-        <div class="m-box">
-          <div class="m-box-in">
-            <div class="m-dots">✦ ✧ ✦</div>
-            <div class="m-title">יוצרת<br>רילסים<br><b>חכמים</b></div>
-            <div class="m-tag">SMART REELS</div>
+        <div class="m-phone" id="mPhone">
+          <div class="m-badge">הוק + סרטון</div>
+          <div class="m-screen">
+            <video id="pvVideo" muted loop playsinline preload="metadata"></video>
+            <canvas id="pvText"></canvas>
+            <div class="m-empty" id="pvEmpty"><b>✦</b><span>תצוגה מקדימה</span><small>הוסיפו הוק וסרטון — וכאן תראו איך הרילס ייראה</small></div>
           </div>
+          <div class="m-play"><span class="m-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pvLabel">תצוגה מקדימה</span></div>
         </div>
         <i class="m-spark s1"></i><i class="m-spark s2"></i><i class="m-spark s3"></i>
       </div>
       <div class="m-status" id="mStatus">מוכנה לעבודה</div>
+      <div class="m-stats" id="mStats" hidden><div><small>זמן</small><b id="msTime">0:00</b></div><div><small>מוכנים</small><b class="hl" id="msDone">0</b></div><div><small>נשארו</small><b id="msLeft">0</b></div></div>
       <div class="m-sub">הוק + סרטון נכנסים מימין · רילס מוכן יוצא משמאל</div>
       <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
       <div class="m-hint" id="launchHint"></div>
