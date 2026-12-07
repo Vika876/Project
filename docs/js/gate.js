@@ -2,6 +2,8 @@
 // Проверяет ключ через Gumroad API: ключ существует, покупка не возвращена/не оспорена,
 // ключ активирован не больше чем на SITE.maxDevices устройствах.
 // Раз в сутки ключ перепроверяется — после возврата денег доступ закрывается.
+// Если Gumroad недоступен (сеть/блокировка запроса), клиента не запираем: ключ помечается
+// pending и проверяется при следующих входах; неверный или возвращённый ключ тогда закроет доступ.
 import { SITE } from './config.js';
 
 const STORE = 'rh_license';
@@ -77,7 +79,10 @@ async function activate(e) {
     write(lic);
     unlock(lic);
   } catch {
-    lock(MSG.network);
+    // Gumroad не ответил — пускаем, но проверим ключ при следующем входе
+    const lic = { key, email: '', checkedAt: 0, pending: true };
+    write(lic);
+    unlock(lic);
   } finally {
     btn.disabled = false;
     btn.textContent = 'כניסה ▶';
@@ -88,14 +93,15 @@ async function boot() {
   if (!SITE.licenseGate || !SITE.gumroadProductId) return unlock();
   const lic = read();
   if (!lic?.key) return lock();
-  if (Date.now() - (lic.checkedAt || 0) < DAY) return unlock(lic);
+  if (!lic.pending && Date.now() - (lic.checkedAt || 0) < DAY) return unlock(lic);
   try {
-    const r = await verify(lic.key, false);
+    const r = await verify(lic.key, Boolean(lic.pending));
     if (!r.ok && r.why !== 'network') { write(null); return lock(MSG[r.why]); }
-    if (r.ok) write({ ...lic, email: r.email || lic.email, checkedAt: Date.now() });
+    if (r.ok && lic.pending && r.uses > SITE.maxDevices) { write(null); return lock(MSG.devices); }
+    if (r.ok) { const next = { key: lic.key, email: r.email || lic.email, checkedAt: Date.now() }; write(next); return unlock(next); }
     unlock(lic);
   } catch {
-    if (Date.now() - (lic.checkedAt || 0) < GRACE) unlock(lic);
+    if (lic.pending || Date.now() - (lic.checkedAt || 0) < GRACE) unlock(lic);
     else lock(MSG.network);
   }
 }
