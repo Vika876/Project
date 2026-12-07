@@ -50,7 +50,7 @@
   <h2>10 רילסים ראשונים ב-5 דקות</h2>
   <ol class="steps">
     <li><b>פותחים את הסטודיו במחשב, ב-Chrome או Edge</b><span>אפשר גם מהטלפון (Chrome באנדרואיד, Safari ב-iOS 17 ומעלה), אבל מהמחשב מהיר ונוח יותר.</span></li>
-    <li><b>כניסה — מדביקים את מפתח הרישיון</b><span>המפתח נמצא במייל הקבלה מ-Gumroad (וגם ב-gumroad.com/library). מדביקים אותו פעם אחת — והדפדפן זוכר. מפתח אחד עובד בעד 3 מכשירים.</span></li>
+    <li id="stepKey"><b>כניסה — מדביקים את מפתח הרישיון</b><span>המפתח נמצא במייל הקבלה מ-Gumroad (וגם ב-gumroad.com/library). מדביקים אותו פעם אחת — והדפדפן זוכר. מפתח אחד עובד בעד 3 מכשירים.</span></li>
     <li><b>שלב 1 — עונים על 3 שאלות על הקהל</b><span>למי אתם פונים, מה הם רוצים להשיג ומה מפריע להם. לוחצים "הראו לי הוקים".</span></li>
     <li><b>שלב 2 — מקבלים 20 הוקים מוכנים</b><span>מורידים סימון ממה שלא מתאים (✎ — עריכה) ולוחצים "להוסיף ולהמשיך לסרטונים". יש לכם הוקים משלכם? אפשר להדביק אותם בשלב 1.</span></li>
     <li><b>שלב 3 — מוסיפים 3–5 סרטונים מהגלריה</b><span>קטעים קצרים מהיומיום: קפה, טיול, עבודה, נוף. הסרטונים לא נשלחים לשום שרת.</span></li>
@@ -74,6 +74,7 @@
   import { SITE } from './js/config.js';
   const url = new URL('studio.html', location.href).href;
   document.getElementById('studioUrl').textContent = url;
+  if (!SITE.licenseGate) document.getElementById('stepKey')?.remove();
   if (SITE.supportContact) {
     const p = document.getElementById('support');
     p.innerHTML = '';

@@ -12,7 +12,7 @@ export const SITE = {
   // Куда писать клиентам (WhatsApp / Telegram / e-mail), необязательно
   supportContact: 'mailto:vikijob8@gmail.com',
   // Защита студии: вход только по ключу лицензии Gumroad (в товаре включить «Generate a unique license key per sale»)
-  licenseGate: true,
+  licenseGate: false, // ВРЕМЕННО выключено: включить после галочки «Generate a unique license key per sale» в Gumroad
   gumroadProductId: 'YpLaCBsYLO82lShmn7w2dw==',
   maxDevices: 3, // на скольких устройствах/браузерах можно активировать один ключ
   author: 'ויקטוריה פרידמן · vikijob8@gmail.com',
