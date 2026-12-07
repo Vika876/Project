@@ -16,10 +16,10 @@
     main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
     .brand { display: flex; align-items: center; gap: 10px; font: 900 26px 'Rubik', var(--font-head); color: var(--text); text-decoration: none; }
     .brand b { color: var(--accent-ink); }
-    .brand i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-ink); color: #fff; display: grid; place-items: center; font-size: 16px; }
+    .brand i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: var(--lime); color: #0a0a0a; display: grid; place-items: center; font-size: 16px; }
     .hero { background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 30px 24px; margin: 26px 0; text-align: center; box-shadow: var(--shadow); }
     .hero h1 { font: 900 clamp(30px, 6vw, 44px)/1.15 'Rubik', var(--font-head); color: var(--text); }
-    .hero h1 b { color: var(--accent-ink); }
+    .hero h1 b { color: var(--accent-ink); background: linear-gradient(transparent 60%, var(--lime) 60%); }
     .hero p { color: var(--muted); font-size: 18px; margin: 12px 0 22px; }
     .big { font-size: 20px; padding: 18px 40px; }
     .save { font-size: 14px; color: var(--muted); margin-top: 14px; }
@@ -27,7 +27,7 @@
     h2 { font-size: 26px; font-weight: 800; color: var(--text); margin: 34px 0 14px; }
     ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: s; }
     ol.steps li { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 16px 18px; padding-inline-start: 64px; position: relative; counter-increment: s; }
-    ol.steps li::before { content: counter(s); position: absolute; inset-inline-start: 16px; top: 14px; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-ink); color: #fff; font: 800 16px 'Rubik', var(--font-head); display: grid; place-items: center; }
+    ol.steps li::before { content: counter(s); position: absolute; inset-inline-start: 16px; top: 14px; width: 34px; height: 34px; border-radius: 10px; background: var(--lime); color: #0a0a0a; font: 800 16px 'Rubik', var(--font-head); display: grid; place-items: center; }
     ol.steps b { display: block; font-size: 17px; margin-bottom: 2px; }
     ol.steps span { color: var(--muted); }
     .tips { background: var(--accent); border-radius: 18px; padding: 18px 20px; }
@@ -50,9 +50,9 @@
   <h2>10 רילסים ראשונים ב-5 דקות</h2>
   <ol class="steps">
     <li><b>פותחים את הסטודיו במחשב, ב-Chrome או Edge</b><span>אפשר גם מהטלפון (Chrome באנדרואיד, Safari ב-iOS 17 ומעלה), אבל מהמחשב מהיר ונוח יותר.</span></li>
-    <li><b>לשונית "הוקים" ← ממלאים כמה שורות על הנישה שלכם</b><span>לוחצים "יצירה לפי נוסחאות" ומסמנים את ההוקים שאהבתם. אפשר גם לפתוח את סוכן ה-AI ב-ChatGPT או ב-Claude ולהדביק את התשובה.</span></li>
-    <li><b>לשונית "המפעל" ← מוסיפים 3–5 סרטונים מהגלריה</b><span>קטעים קצרים מהיומיום: קפה, טיול, עבודה, נוף. הסרטונים לא נשלחים לשום שרת.</span></li>
-    <li><b>"עיצוב הטקסט" ← בוחרים רקע, גופן ומיקום</b><span>או בלשונית "השראה" מעלים צילום מסך של רילס שאהבתם — והסטודיו יעתיק את הסגנון.</span></li>
+    <li><b>החלק "הוקים וכיתובים" (גוללים למטה) ← ממלאים כמה שורות על הנישה שלכם</b><span>לוחצים "יצירה לפי נוסחאות" ומסמנים את ההוקים שאהבתם. אפשר גם לפתוח את סוכן ה-AI ב-ChatGPT או ב-Claude ולהדביק את התשובה.</span></li>
+    <li><b>למעלה, ב"המכונה" ← מוסיפים 3–5 סרטונים מהגלריה</b><span>קטעים קצרים מהיומיום: קפה, טיול, עבודה, נוף. הסרטונים לא נשלחים לשום שרת.</span></li>
+    <li><b>"עיצוב הטקסט" ← בוחרים רקע, גופן ומיקום</b><span>או בחלק "השראה וסגנון טקסט" מעלים צילום מסך של רילס שאהבתם — והסטודיו יעתיק את הסגנון.</span></li>
     <li><b>לוחצים "התחלת יצירה" ומורידים</b><span>הרילסים המוכנים מופיעים משמאל. לוחצים על רילס כדי להוריד mp4, או "להוריד הכול" לקובץ ZIP עם כל הסרטונים והכיתובים.</span></li>
   </ol>
 

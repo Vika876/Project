@@ -120,12 +120,24 @@ const saveHooks = () => store.set('hooks', S.hooks);
 const saveSel = () => { store.set('selHooks', [...S.selHooks]); store.set('selClips', [...S.selClips]); };
 
 // ---------- вкладки ----------
-function showTab(name) {
+// Все разделы на одной странице: «вкладки» — быстрые ссылки, которые прокручивают к разделу.
+function markTab(name) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-  document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
+}
+function showTab(name, scroll = true) {
+  markTab(name);
+  const sec = document.querySelector(`[data-panel="${name}"]`);
+  if (scroll && sec) sec.scrollIntoView({ behavior: reduceMotionPref() ? 'auto' : 'smooth', block: 'start' });
   if (name === 'machine') drawPreview();
   if (name === 'inspo' && typeof drawInspo === 'function') drawInspo();
   history.replaceState(null, '', `#${name}`);
+}
+function reduceMotionPref() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+if ('IntersectionObserver' in window) {
+  const secIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) markTab(e.target.dataset.panel); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('[data-panel]').forEach((p) => secIO.observe(p));
 }
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.goto)));
@@ -139,7 +151,7 @@ function renderHookPick() {
   $('hooksSel').textContent = S.selHooks.size;
   $('hookPick').innerHTML = S.hooks.length
     ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span></label>`).join('')
-    : `<div class="empty">עוד אין הוקים. הוסיפו משלכם או צרו אותם בלשונית "הוקים".</div>`;
+    : `<div class="empty">עוד אין הוקים. הוסיפו משלכם או צרו אותם בחלק "הוקים וכיתובים" למטה.</div>`;
   updateFormula();
 }
 $('hookPick').addEventListener('change', (e) => {
@@ -319,7 +331,7 @@ function openStyle() {
   const cyc = (d) => { const n = (selectedHooks().length || S.hooks.length) || 1; S.prevIdx = (S.prevIdx + d + n) % n; drawPreview(); };
   $('prevHook').onclick = () => cyc(-1);
   $('nextHook').onclick = () => cyc(1);
-  ensureFonts().then(drawPreview);
+  ensureFonts().then(() => { drawPreview(); drawInspo(); });
   drawPreview();
 }
 $('tbStyle').onclick = openStyle;
@@ -1013,5 +1025,6 @@ function initInspo() {
   ensureFonts().then(drawPreview);
   startDemo();
   const tab = location.hash.slice(1);
-  showTab(['hooks', 'inspo'].includes(tab) ? tab : 'machine');
+  const first = ['hooks', 'inspo'].includes(tab) ? tab : 'machine';
+  showTab(first, first !== 'machine');
 })();

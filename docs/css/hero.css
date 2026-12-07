@@ -1,19 +1,19 @@
 /* Новая главная: тёмно-синий первый экран с фото автора, блоки возможностей, цена. Подключается после theme.css. */
-:root { --x-navy: #1f1a2e; --x-navy-2: #191524; --x-blue: #d8f54a; --x-sky: #d8f54a; --x-ice: rgba(216,245,74,.12); --x-lime: #d8f54a; --x-on-lime: #17131f; }
+:root { --x-navy: #0a0a0a; --x-navy-2: #141414; --x-blue: #0a0a0a; --x-sky: #d8f54a; --x-ice: #f4f4f5; --x-lime: #d8f54a; --x-on-lime: #0a0a0a; }
 
-.x-topbar { background: rgba(23, 19, 31, .86); border-bottom: 1px solid rgba(255,255,255,.08); }
+.x-topbar { background: rgba(10, 10, 10, .9); border-bottom: 1px solid rgba(255,255,255,.08); }
 .x-topbar .logo { color: #fff; }
-.x-topbar nav a { color: #c4b8ea; }
+.x-topbar nav a { color: #c4c4c4; }
 .x-topbar nav a:hover { color: #fff; }
 .x-topbar .btn.ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45); border-radius: 12px; }
 
 /* ---------- HERO ---------- */
-.x-hero { background: radial-gradient(90% 60% at 28% 22%, #3d3160 0%, #251e38 45%, #17131f 100%); color: #fff; padding: 34px 0 52px; overflow: hidden; }
+.x-hero { background: radial-gradient(80% 55% at 28% 22%, #262626 0%, #111 50%, #0a0a0a 100%); color: #fff; padding: 34px 0 52px; overflow: hidden; }
 .x-hero-grid { display: grid; grid-template-areas: "top" "visual" "offer"; gap: 6px; }
 .x-top { grid-area: top; }
 .x-visual { grid-area: visual; }
 .x-offer { grid-area: offer; }
-.x-eyebrow { font-weight: 700; font-size: 14px; letter-spacing: .01em; color: #ece6fb; line-height: 1.55; }
+.x-eyebrow { font-weight: 700; font-size: 14px; letter-spacing: .01em; color: #ececec; line-height: 1.55; }
 .x-eyebrow span { color: var(--x-sky); font-size: 13px; }
 .x-title { font-family: 'Rubik', var(--font-head); font-weight: 900; font-size: clamp(54px, 15vw, 104px); line-height: .92; margin: 18px 0 0; color: #fff; letter-spacing: -.01em; }
 .x-title span { display: inline-block; transform: skewX(10deg); text-shadow: 0 6px 30px rgba(0,0,0,.25); }
@@ -21,13 +21,13 @@
 .x-title em::after { content: ''; display: block; width: 3.6em; height: 4px; border-radius: 4px; margin-top: 6px; background: linear-gradient(90deg, transparent, var(--x-sky)); transform: rotate(-2deg); }
 
 .x-visual { position: relative; height: 440px; margin: 8px -16px 0; }
-.x-glow { position: absolute; left: 50%; top: 40px; width: 330px; height: 330px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 50% 45%, #6e57b8 0%, #43357a 48%, rgba(67,53,122,0) 72%); filter: blur(2px); }
+.x-glow { position: absolute; left: 50%; top: 40px; width: 330px; height: 330px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 50% 45%, #3a3a3a 0%, #222 50%, rgba(34,34,34,0) 72%); filter: blur(2px); }
 .x-glow::before { content: ''; position: absolute; inset: -18px; border-radius: 50%; border: 2px dashed rgba(216,245,74,.45); animation: xspin 40s linear infinite; }
 @keyframes xspin { to { transform: rotate(360deg); } }
 .x-photo { position: absolute; left: 50%; bottom: 0; height: 430px; width: auto; transform: translateX(-46%); filter: drop-shadow(0 20px 40px rgba(0,0,0,.35)); }
 .x-sign { position: absolute; top: 34px; right: 16px; transform: rotate(-5deg); text-align: right; line-height: 1.25; padding-right: 10px; border-right: 3px solid var(--x-sky); }
 .x-sign b { display: block; font-size: 16px; }
-.x-sign span { font-size: 12px; color: #cfc4ee; }
+.x-sign span { font-size: 12px; color: #cfcfcf; }
 
 .x-chips { position: absolute; left: 12px; top: 150px; display: grid; gap: 9px; justify-items: start; direction: rtl; }
 .x-chips span { background: #fff; color: var(--x-navy); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 8px 14px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.55); display: inline-flex; gap: 6px; align-items: center; animation: xfloat 5s ease-in-out infinite; }
@@ -38,23 +38,23 @@
 @keyframes xfloat { 50% { transform: translateY(-6px); } }
 
 .x-gallery { position: absolute; right: 10px; bottom: 26px; background: #fff; color: var(--x-navy); border-radius: 16px; padding: 8px 10px 10px; transform: rotate(-6deg); box-shadow: 0 16px 30px -14px rgba(0,0,0,.6); }
-.x-gallery small { font-size: 10px; font-weight: 700; color: #7b7196; }
+.x-gallery small { font-size: 10px; font-weight: 700; color: #77777c; }
 .x-gallery div { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
 .x-gallery .ph { width: 30px; height: 46px; border-radius: 6px; display: block; }
 .x-gallery b { font-size: 13px; margin-right: 2px; }
 .x-count { position: absolute; left: 14px; bottom: 18px; background: #fff; color: var(--x-navy); border-radius: 20px; padding: 12px 16px; transform: rotate(4deg); box-shadow: 0 18px 34px -14px rgba(0,0,0,.6); text-align: center; line-height: 1.1; }
 .x-count b { display: block; font: 900 46px/1 'Rubik', var(--font-head); color: var(--x-blue); }
 .x-count span { display: block; font-weight: 800; font-size: 14px; margin-top: 4px; }
-.x-count small { display: block; font-size: 10px; color: #7b7196; margin-top: 3px; }
+.x-count small { display: block; font-size: 10px; color: #77777c; margin-top: 3px; }
 
 .x-offer { position: relative; z-index: 2; margin-top: 18px; }
 .x-formula { font-size: clamp(22px, 5.6vw, 30px); font-weight: 700; line-height: 1.35; margin: 0; }
 .x-formula b { color: var(--x-sky); font-weight: 800; }
-.x-sub { color: #cfc4ee; font-size: 16.5px; line-height: 1.6; margin: 14px 0 22px; max-width: 520px; }
+.x-sub { color: #cfcfcf; font-size: 16.5px; line-height: 1.6; margin: 14px 0 22px; max-width: 520px; }
 .x-cta { display: flex; width: 100%; max-width: 460px; justify-content: center; font-size: 19px; padding: 19px 28px; border-radius: 18px; background: linear-gradient(180deg, #e6fb72, #c8ee2e); color: #fff; box-shadow: 0 6px 0 #8ea616, 0 20px 40px -14px rgba(216,245,74,.35); text-decoration: none; }
 .x-cta:hover { transform: translateY(-1px); box-shadow: 0 7px 0 #8ea616, 0 24px 44px -12px rgba(216,245,74,.5); }
-.x-note { margin-top: 16px; font-size: 13.5px; color: #b9acdf; max-width: 460px; text-align: center; }
-.x-free { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; color: #cfc4ee; font-weight: 600; }
+.x-note { margin-top: 16px; font-size: 13.5px; color: #b3b3b3; max-width: 460px; text-align: center; }
+.x-free { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; color: #cfcfcf; font-weight: 600; }
 .x-free b { color: #fff; }
 
 @media (min-width: 900px) {
@@ -75,22 +75,22 @@
 /* ---------- Типографика секций ---------- */
 .x-h2 { font-family: 'Rubik', var(--font-head); font-weight: 900; font-size: clamp(34px, 7vw, 54px); line-height: 1.05; color: var(--x-navy); margin: 0 0 18px; }
 .x-h2.light { color: #fff; }
-.x-p { font-size: 17px; line-height: 1.7; color: #564a73; margin: 0 0 14px; max-width: 560px; }
+.x-p { font-size: 17px; line-height: 1.7; color: #55555a; margin: 0 0 14px; max-width: 560px; }
 .x-how { display: grid; gap: 30px; align-items: center; }
 @media (min-width: 900px) { .x-how { grid-template-columns: .9fr 1.1fr; } .x-how .demo { margin: 0; } }
 
 /* ---------- Тёмные блоки возможностей ---------- */
 .x-dark { background: var(--x-navy); color: #fff; }
-.x-dark-2 { background: #221c33; }
+.x-dark-2 { background: #141414; }
 .x-feats { display: grid; gap: 0; max-width: 760px; }
 .x-feat { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
 .x-feat:first-child { padding-top: 0; }
 .x-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff; background: linear-gradient(145deg, #effd9a, #c8ee2e); box-shadow: 0 10px 22px -8px rgba(216,245,74,.35), inset 0 -3px 0 rgba(0,0,0,.18); }
-.x-feat small { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #ab9dd8; }
+.x-feat small { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #a8a8a8; }
 .x-feat h3 { font-family: 'Rubik', var(--font-head); font-weight: 800; font-size: 26px; line-height: 1.12; margin: 6px 0 10px; }
-.x-feat p { color: #cbc0ea; font-size: 16px; line-height: 1.65; margin: 0; }
+.x-feat p { color: #c8c8c8; font-size: 16px; line-height: 1.65; margin: 0; }
 .x-feat-end { padding-top: 26px; }
-.x-feat-end p { color: #cbc0ea; margin: 0 0 8px; }
+.x-feat-end p { color: #c8c8c8; margin: 0 0 8px; }
 .x-feat-end b { font-family: 'Rubik', var(--font-head); font-weight: 900; font-size: clamp(26px, 6vw, 34px); color: var(--x-sky); border-bottom: 4px solid var(--x-blue); padding-bottom: 4px; }
 @media (min-width: 900px) {
   .x-feats { grid-template-columns: 1fr 1fr; column-gap: 56px; max-width: 1080px; }
@@ -99,7 +99,7 @@
 }
 
 /* ---------- «Узнаёте себя?» ---------- */
-.x-eyebrow-sm { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #ab9dd8; margin-bottom: 14px; }
+.x-eyebrow-sm { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #a8a8a8; margin-bottom: 14px; }
 .x-checks { display: grid; gap: 12px; margin-top: 30px; max-width: 760px; }
 .x-checks div { position: relative; background: #fff; color: var(--x-navy); border-radius: 20px; padding: 18px 62px 18px 20px; font-size: 17px; line-height: 1.55; }
 .x-checks div::before { content: '✓'; position: absolute; right: 20px; top: 18px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--x-ice); color: var(--x-blue); font-weight: 800; font-size: 15px; }
@@ -112,82 +112,98 @@
 .x-pill b { font: 900 clamp(76px, 18vw, 120px)/1 'Rubik', var(--font-head); }
 .x-pill span { font-family: 'Rubik', var(--font-head); font-weight: 900; font-size: clamp(24px, 5.4vw, 34px); line-height: 1; text-align: right; transform: skewX(10deg); }
 .x-res { font-size: clamp(20px, 4.4vw, 26px); font-weight: 700; color: var(--x-navy); margin: 26px 0 6px; }
-.x-res-sub { font-size: 18px; color: #564a73; margin: 0; }
+.x-res-sub { font-size: 18px; color: #55555a; margin: 0; }
 
 /* ---------- Цена ---------- */
-.x-price-sec { background: radial-gradient(70% 50% at 50% 30%, rgba(110,87,184,.35), transparent 70%), #17131f; }
+.x-price-sec { background: #ffffff; }
 .x-price-card { background: #fff; border-radius: 30px; padding: 26px 22px; max-width: 520px; margin-top: 28px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.18); }
 .x-pc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .x-pc-top b { font-weight: 800; font-size: 14px; color: var(--x-navy); letter-spacing: .02em; }
 .x-pc-top span { background: var(--x-navy); color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
 .x-price-card h3 { font-family: 'Rubik', var(--font-head); font-weight: 800; font-size: 26px; color: var(--x-navy); margin: 22px 0 16px; }
 .x-list { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 12px; }
-.x-list li { position: relative; padding-right: 28px; font-size: 16px; color: #2d2347; line-height: 1.5; }
+.x-list li { position: relative; padding-right: 28px; font-size: 16px; color: #2a2a2e; line-height: 1.5; }
 .x-list li::before { content: '✓'; position: absolute; right: 0; top: 0; color: var(--x-blue); font-weight: 800; }
 .x-price-card .promo { background: var(--x-ice); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; text-align: center; }
-.x-price-card .promo small { font-weight: 700; color: #564a73; font-size: 13px; }
+.x-price-card .promo small { font-weight: 700; color: #55555a; font-size: 13px; }
 .x-price-card .timer { color: var(--x-blue); font-size: 28px; }
 .x-price-card .price-row { justify-content: flex-start; gap: 14px; }
 .x-price-card .price-row b { color: var(--x-navy); font-family: 'Rubik', var(--font-head); font-weight: 900; font-size: clamp(56px, 14vw, 76px); }
-.x-price-card .price-row s { color: #a097b8; font-size: 24px; }
+.x-price-card .price-row s { color: #9c9ca1; font-size: 24px; }
 .x-price-card .price-row::after { content: ''; }
 .x-price-card .price-save { color: var(--x-blue); font-weight: 700; margin: 4px 0 20px; font-size: 16px; }
 .x-price-card .x-cta { max-width: none; }
-.x-after { font-size: 13px; color: #7b7196; line-height: 1.6; margin: 16px 0 0; }
-.x-after a { color: #564a73; }
+.x-after { font-size: 13px; color: #77777c; line-height: 1.6; margin: 16px 0 0; }
+.x-after a { color: #55555a; }
 
 /* ---------- Финал ---------- */
 .x-final { text-align: right; }
-.x-final-1 { font-size: clamp(22px, 5vw, 30px); color: #cfc4ee; margin: 0; line-height: 1.35; }
+.x-final-1 { font-size: clamp(22px, 5vw, 30px); color: #cfcfcf; margin: 0; line-height: 1.35; }
 .x-final-1 b { color: #fff; }
 .x-final hr { border: 0; border-top: 1px solid rgba(255,255,255,.14); margin: 28px 0; max-width: 560px; }
 .x-final-2 { font-family: 'Rubik', var(--font-head); font-weight: 800; font-size: clamp(28px, 6vw, 40px); line-height: 1.2; margin: 0 0 26px; }
 
 @media (prefers-reduced-motion: reduce) { .x-chips span, .x-glow::before { animation: none; } }
 
-/* ---------- Тёмная тема главной: глубокий фиолетово-графитовый + неоновый лайм (как в референсе) ---------- */
-:root { --bg: #17131f; --text: #ece8f5; --muted: #b3a9c9; --line: rgba(255,255,255,.09); --accent-ink: #d8f54a; --accent: #d8f54a; --accent-2: #d8f54a; --shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
-body { background: #17131f; color: #ece8f5; }
-.x-dark { background: #1f1a2e; }
-.x-topbar { border-bottom-color: rgba(255,255,255,.07); }
-.x-title span:last-child { color: var(--x-lime); text-shadow: 0 0 40px rgba(216,245,74,.35); }
-/* заголовки и текст на тёмном */
-.x-h2, .x-h3, .big, .notfor h2, .cando h3, .demo-title, .demo-count b, .x-res, .x-price-card h3, .x-pc-top b, .x-price-card .price-row b, .faq summary, .machine-name { color: #fff; }
-.x-p, .sub, .x-res-sub, .faq p, .demo-count span, .demo-sub, .x-after, .x-after a, .x-list li, .notfor > p, .xlist, .cando p, .footer-links a { color: #b3a9c9; }
-.accent-text, .eyebrow, .accent-light, .demo-arrow, .faq summary::after, .machine-icon, .machine-status { color: var(--x-lime); }
-/* стеклянные карточки */
-.demo, .notfor, .x-price-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
-.demo-card { background: rgba(255,255,255,.05); }
-.chip { background: var(--x-lime) !important; color: var(--x-on-lime) !important; box-shadow: none; }
-.machine { background: #2a2340; color: #fff; border: 1px solid rgba(216,245,74,.35); box-shadow: 0 0 0 6px rgba(216,245,74,.05), 0 22px 40px -20px rgba(0,0,0,.7); }
-.machine-bar { background: rgba(255,255,255,.1); }
-.machine-bar i { background: var(--x-lime); box-shadow: 0 0 12px rgba(216,245,74,.7); }
-.x-checks div { background: rgba(255,255,255,.06); color: #ece8f5; border: 1px solid rgba(255,255,255,.08); }
-.x-checks b { color: var(--x-lime); }
-.x-checks div::before { background: rgba(216,245,74,.14); color: var(--x-lime); }
-.xlist li::before { background: rgba(255,255,255,.08); color: #c9b8ff; }
-.cando { background: rgba(216,245,74,.07); border: 1px solid rgba(216,245,74,.25); }
-.mark { background: var(--x-lime); color: #17131f; }
-.faq details { border-bottom-color: rgba(255,255,255,.1); }
-/* плавающие элементы первого экрана — тёмное стекло */
-.x-chips span { background: rgba(32,26,48,.82); color: #fff; border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); }
-.x-chips span.on { border-color: transparent; box-shadow: 0 0 24px -4px rgba(216,245,74,.6); }
-.x-count, .x-gallery { background: rgba(32,26,48,.86); color: #fff; border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); }
-.x-count b { color: var(--x-lime); }
-.x-count small, .x-gallery small { color: #b3a9c9; }
+/* ---------- Палитра главной: чёрный + белый, лайм только на кнопках и главном ---------- */
+:root { --ink: #0a0a0a; --ink-2: #1a1a1a; --ink-3: #262626; --text: #0a0a0a; --muted: #6b6b70; --accent: #d8f54a; --accent-2: #d8f54a; --accent-ink: #0a0a0a; --bg: #ffffff; --card: #f4f4f5; --line: #e7e7e9; --shadow: 0 18px 40px -22px rgba(0,0,0,.25); }
+body { background: #fff; color: #0a0a0a; }
+.x-dark { background: #0a0a0a; }
+.x-topbar { border-bottom-color: rgba(255,255,255,.08); }
+.x-title span:last-child { color: var(--x-lime); }
 .x-formula b { color: var(--x-lime); }
-.x-cta { box-shadow: 0 6px 0 #8ea616, 0 0 40px -8px rgba(216,245,74,.55); }
-.x-pill { box-shadow: 0 0 60px -10px rgba(216,245,74,.55); }
-.x-ico { box-shadow: 0 0 22px -6px rgba(216,245,74,.6), inset 0 -3px 0 rgba(0,0,0,.12); }
-/* цена */
-.x-price-card { border-color: rgba(216,245,74,.28); }
-.x-price-card .x-pc-top span { background: rgba(255,255,255,.1); color: #fff; }
-.x-price-card .promo { background: rgba(216,245,74,.08); }
-.x-price-card .promo small { color: #b3a9c9; }
-.x-price-card .timer, .x-price-card .price-save, .x-list li::before { color: var(--x-lime); }
-.x-price-card .price-row s { color: #7d7393; }
-.footer { border-top-color: rgba(255,255,255,.08); }
-/* залитые лаймом элементы — тёмный текст */
-.x-cta, .x-pill, .x-ico, .x-chips span.on, .btn.accent, .logo-dot { color: var(--x-on-lime) !important; }
-.x-chips span.on, .logo-dot, .btn.accent:not(.x-cta) { background: var(--x-lime) !important; }
+/* лайм-заливки: чёрный текст */
+.x-cta, .x-pill, .x-ico, .x-chips span.on, .btn.accent, .logo-dot, .chip, .x-count { color: #0a0a0a !important; }
+.x-chips span.on, .logo-dot, .chip, .btn.accent:not(.x-cta) { background: var(--x-lime) !important; }
 .btn.accent.x-cta { background: linear-gradient(180deg, #e6fb72, #c8ee2e); }
+.x-cta { box-shadow: 0 6px 0 #8ea616, 0 18px 40px -14px rgba(216,245,74,.55); }
+.x-pill { box-shadow: 0 24px 50px -22px rgba(0,0,0,.35); }
+.x-ico { box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+/* первый экран */
+.x-chips span { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(8px); }
+.x-chips span.on { border-color: transparent; }
+.x-count { background: var(--x-lime); }
+.x-count b { color: #0a0a0a; }
+.x-count small { color: #3a3f10; }
+.x-gallery { background: #fff; color: #0a0a0a; }
+.x-glow::before { border-color: rgba(216,245,74,.5); }
+/* акцент на белом — чёрный текст с лаймовым маркером; на чёрном — лаймовый текст */
+.accent-text { color: #0a0a0a; background: linear-gradient(transparent 60%, var(--x-lime) 60%); padding: 0 .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.x-dark .accent-text, .accent-light { color: var(--x-lime); background: none; }
+.eyebrow { color: #0a0a0a; }
+.mark { background: var(--x-lime); color: #0a0a0a; }
+.x-h2, .x-h3, .x-res, .big, .demo-title, .demo-count b, .faq summary { color: #0a0a0a; }
+.x-dark .x-h2 { color: #fff; }
+/* «Узнаёте себя?» — белые карточки на чёрном */
+.x-checks div { background: #fff; color: #0a0a0a; border: 0; }
+.x-checks b { color: #0a0a0a; background: linear-gradient(transparent 62%, var(--x-lime) 62%); }
+.x-checks div::before { background: var(--x-lime); color: #0a0a0a; }
+.x-feat-end b { color: var(--x-lime); border-bottom-color: var(--x-lime); }
+/* демо */
+.demo { background: #fff; border: 1px solid var(--line); }
+.demo-card { background: #f4f4f5; }
+.demo-arrow, .faq summary::after { color: #0a0a0a; }
+.machine { background: #0a0a0a; color: #fff; border: 0; box-shadow: 0 22px 40px -20px rgba(0,0,0,.55); }
+.machine-name { color: #fff; }
+.machine-icon, .machine-status { color: var(--x-lime); }
+.machine-bar { background: #262626; }
+.machine-bar i { background: var(--x-lime); }
+/* «кому не подойдёт» */
+.notfor { background: #f4f4f5; border-color: var(--line); }
+.xlist li::before { background: #e4e4e7; color: #0a0a0a; }
+.cando { background: #0a0a0a; color: #fff; }
+.cando h3 { color: var(--x-lime); }
+.cando p { color: #d4d4d8; }
+/* цена — чёрная карточка на белом */
+.x-price-card { background: #0a0a0a; color: #fff; border: 0; box-shadow: 0 30px 60px -28px rgba(0,0,0,.55); }
+.x-price-card h3, .x-pc-top b, .x-price-card .price-row b { color: #fff; }
+.x-price-card .x-pc-top span { background: var(--x-lime); color: #0a0a0a; }
+.x-list li { color: #d4d4d8; }
+.x-list li::before { color: var(--x-lime); }
+.x-price-card .promo { background: #1c1c1e; }
+.x-price-card .promo small { color: #a8a8a8; }
+.x-price-card .timer, .x-price-card .price-save { color: var(--x-lime); }
+.x-price-card .price-row s { color: #77777c; }
+.x-after { color: #9c9ca1; }
+.x-after a { color: #d4d4d8; }
+.footer { border-top-color: var(--line); }
