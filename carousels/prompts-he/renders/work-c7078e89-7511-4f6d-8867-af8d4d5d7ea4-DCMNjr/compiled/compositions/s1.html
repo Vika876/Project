@@ -1,0 +1,99 @@
+<template>
+  <style>
+@font-face{font-family:'Heebo';font-weight:400;src:url('assets/fonts/heebo-hebrew-400-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-weight:400;src:url('assets/fonts/heebo-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Heebo';font-weight:500;src:url('assets/fonts/heebo-hebrew-500-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-weight:500;src:url('assets/fonts/heebo-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Heebo';font-weight:700;src:url('assets/fonts/heebo-hebrew-700-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-weight:700;src:url('assets/fonts/heebo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Heebo';font-weight:800;src:url('assets/fonts/heebo-hebrew-800-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-weight:800;src:url('assets/fonts/heebo-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Heebo';font-weight:900;src:url('assets/fonts/heebo-hebrew-900-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-weight:900;src:url('assets/fonts/heebo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Frank Ruhl Libre';font-weight:400;src:url('assets/fonts/frank-ruhl-libre-hebrew-400-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Frank Ruhl Libre';font-weight:400;src:url('assets/fonts/frank-ruhl-libre-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Frank Ruhl Libre';font-weight:500;src:url('assets/fonts/frank-ruhl-libre-hebrew-500-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Frank Ruhl Libre';font-weight:500;src:url('assets/fonts/frank-ruhl-libre-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+@font-face{font-family:'Frank Ruhl Libre';font-weight:700;src:url('assets/fonts/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Frank Ruhl Libre';font-weight:700;src:url('assets/fonts/frank-ruhl-libre-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#0b0912;color:#fff;
+  font-family:'Heebo',sans-serif;direction:rtl;}
+#root *{box-sizing:border-box;margin:0;padding:0;}
+#root .blob{position:absolute;border-radius:50%;}
+#root .violet{background:radial-gradient(circle at center,rgba(124,92,255,.55) 0%,rgba(124,92,255,.18) 38%,rgba(124,92,255,0) 70%);}
+#root .coral{background:radial-gradient(circle at center,rgba(255,111,97,.42) 0%,rgba(255,111,97,.14) 38%,rgba(255,111,97,0) 70%);}
+#root .vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(11,9,18,0) 55%,rgba(11,9,18,.7) 100%);}
+#root .brand{position:absolute;top:70px;right:72px;font-size:28px;font-weight:500;color:rgba(255,255,255,.66);letter-spacing:.02em;}
+#root .brand b{color:#ff8a6b;font-weight:800;}
+#root .handle{position:absolute;bottom:72px;left:72px;direction:ltr;font-size:28px;font-weight:500;color:rgba(255,255,255,.72);}
+#root .pager{position:absolute;bottom:82px;right:72px;display:flex;gap:9px;align-items:center;direction:ltr;}
+#root .pager i{display:block;width:10px;height:10px;border-radius:5px;background:rgba(255,255,255,.28);}
+#root .pager i.on{width:34px;background:linear-gradient(90deg,#ffb36b,#ff6f61);}
+#root .grad{background:linear-gradient(90deg,#ff4d8d 0%,#ff6f61 45%,#ffb36b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#root .kicker{display:inline-block;font-size:28px;font-weight:700;color:#ffb39f;background:rgba(255,111,97,.14);
+  border:1.5px solid rgba(255,111,97,.45);border-radius:40px;padding:6px 22px 8px;}
+#root .glass{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1.5px solid rgba(255,255,255,.12);
+  box-shadow:0 30px 80px rgba(0,0,0,.45);}
+#s1-b1{left:-260px;top:-200px;width:1000px;height:1000px;}#s1-b2{left:520px;top:760px;width:900px;height:900px;}
+#root .ring{position:absolute;left:312px;top:172px;width:456px;height:456px;border-radius:50%;
+  border:2px dashed rgba(255,255,255,.16);}
+#root .orb{position:absolute;left:420px;top:280px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd2a8 0%,#ff6f61 38%,#7c5cff 78%,#3b2a8f 100%);
+  box-shadow:0 0 120px rgba(255,111,97,.45),0 0 60px rgba(124,92,255,.6);display:flex;align-items:center;justify-content:center;
+  font-size:96px;font-weight:900;color:#fff;direction:ltr;}
+#root .chip{position:absolute;width:300px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;color:#fff;background:rgba(20,16,32,.82);}
+#root .big{position:absolute;top:690px;left:60px;right:60px;text-align:center;font-size:156px;line-height:1;font-weight:900;letter-spacing:-.01em;}
+#root .lines{position:absolute;top:868px;left:60px;right:60px;text-align:center;font-size:58px;line-height:1.2;font-weight:800;}
+#root .accent{position:absolute;top:1040px;left:60px;right:60px;text-align:center;font-family:'Frank Ruhl Libre',serif;
+  font-size:40px;font-weight:500;color:#ffb39f;}
+#root .swipe{position:absolute;top:1130px;left:440px;width:200px;height:60px;border-radius:30px;display:flex;align-items:center;
+  justify-content:center;gap:12px;font-size:28px;font-weight:700;color:#fff;background:linear-gradient(90deg,#c9433a,#b8335f);}
+
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1080" data-height="1350">
+    
+    <div class="blob violet" id="s1-b1"></div>
+    <div class="blob coral" id="s1-b2"></div>
+    <div class="vignette"></div>
+    <div class="brand">מוצרים דיגיטליים · <b>AI</b></div>
+    <div class="handle">@your_handle</div>
+    <div class="pager"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    
+    <div class="ring" id="s1-ring"></div>
+    <div class="orb" id="s1-orb">AI</div>
+    <div class="chip glass" id="s1-c0" style="left:390px;top:116px">💡 רעיון למוצר</div><div class="chip glass" id="s1-c1" style="left:695px;top:266px">🏆 הרעיון המנצח</div><div class="chip glass" id="s1-c2" style="left:650px;top:556px">🛠️ יצירת המוצר</div><div class="chip glass" id="s1-c3" style="left:130px;top:556px">💰 הצעה שנמכרת</div><div class="chip glass" id="s1-c4" style="left:85px;top:266px">📣 תוכן שמוכר</div>
+    <div class="big grad" id="s1-big">5 פרומפטים</div>
+    <div class="lines" id="s1-lines">שאני משתמשת בהם כדי למכור<br>מוצרים דיגיטליים קטנים <span class="grad">תוך יום</span></div>
+    <div class="accent" id="s1-accent">שמרו אותם. אתם עוד תצטרכו אותם.</div>
+    <div class="swipe" id="s1-swipe"><span>החליקו</span><span id="s1-arrow">←</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s1-b1",{x:0,y:0},{x:70,y:50,duration:6,ease:"sine.inOut"},0);
+tl.fromTo("#s1-b2",{x:0,y:0},{x:-60,y:-40,duration:6,ease:"sine.inOut"},0);
+
+    tl.fromTo("#s1-ring",{opacity:0,scale:.85},{opacity:1,scale:1,duration:1.2,ease:"expo.out"},0.05);
+    tl.fromTo("#s1-orb",{scale:.6,opacity:.4},{scale:1,opacity:1,duration:1.1,ease:"expo.out"},0.05);
+    tl.fromTo("#s1-ring",{rotation:0},{rotation:24,duration:6,ease:"none"},0);
+    tl.fromTo("#s1-c0",{x:0,y:250,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.9,ease:"back.out(1.3)"},0.35);
+    tl.fromTo("#s1-c1",{x:-305,y:100,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.9,ease:"back.out(1.3)"},0.51);
+    tl.fromTo("#s1-c2",{x:-260,y:-190,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.9,ease:"back.out(1.3)"},0.67);
+    tl.fromTo("#s1-c3",{x:260,y:-190,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.9,ease:"back.out(1.3)"},0.83);
+    tl.fromTo("#s1-c4",{x:305,y:100,scale:.3,opacity:0},{x:0,y:0,scale:1,opacity:1,duration:.9,ease:"back.out(1.3)"},0.99);
+
+    tl.fromTo("#s1-accent",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:.5,ease:"power3.out"},1.6);
+    tl.fromTo("#s1-swipe",{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:"expo.out"},2.1);
+    tl.fromTo("#s1-arrow",{x:0},{x:-14,duration:.35,ease:"power2.inOut",yoyo:true,repeat:3},2.9);
+
+    window.__timelines["s1"] = tl;
+  </script>
+</template>
