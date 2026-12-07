@@ -916,6 +916,29 @@ $('bulkAdd').onclick = () => {
   addHooks(lines.map((text) => ({ text })));
   $('bulkHooks').value = '';
 };
+// ---------- страховка: файл-копия хуков, подписей и стиля (браузер может стереть данные) ----------
+$('bkSave').onclick = () => {
+  const data = { app: 'reels-hacham', v: 1, savedAt: new Date().toISOString(), hooks: S.hooks, fields: store.get('fields', {}), style: S.style };
+  download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `reels-hacham-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  toast('קובץ הגיבוי נשמר ✓');
+};
+$('bkLoad').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== 'reels-hacham' || !Array.isArray(d.hooks)) throw new Error('bad');
+    const have = new Set(S.hooks.map((h) => h.text));
+    const fresh = d.hooks.filter((h) => h && typeof h.text === 'string' && !have.has(h.text)).map((h) => ({ text: h.text, caption: typeof h.caption === 'string' ? h.caption : '' }));
+    if (d.fields && typeof d.fields === 'object') { store.set('fields', { ...store.get('fields', {}), ...d.fields }); loadFields(); }
+    if (d.style && typeof d.style === 'object') { S.style = { ...S.style, ...d.style }; store.set('style', S.style); }
+    if (fresh.length) addHooks(fresh);
+    else { renderHooksAll(); toast('השחזור הושלם ✓'); }
+  } catch {
+    toast('זה לא קובץ גיבוי של רילס חכם', true);
+  }
+};
 $('hooksClear').onclick = () => {
   if (!S.hooks.length) return;
   const m = modal(`<h2>למחוק את כל ההוקים?</h2><div class="modal-actions"><button class="btn ghost" data-close>ביטול</button><button class="btn danger" id="yes">מחיקה</button></div>`);
@@ -1220,6 +1243,8 @@ function initInspo() {
   if (logo) logo.innerHTML = `${esc(w1)} <b>${esc(rest.join(' '))}</b>`;
   updateFormula();
   loadFields();
+  // просим браузер не стирать сохранённые хуки и видео при нехватке места
+  navigator.storage?.persist?.().catch(() => {});
   initInspo();
   renderHooksAll();
   renderResults();

@@ -50,6 +50,7 @@
           <label>מה מפריע להם היום?<input data-q="pain" placeholder="הבעיה במילים שלהם"></label>
           <button type="submit" class="s-act s-big">✦ הראו לי הוקים</button>
           <button type="button" class="s-link" id="pasteToggle">יש לי הוקים משלי — להדביק</button>
+          <label class="s-link" for="bkLoad">⬆ שחזור מקובץ גיבוי</label>
           <div class="s-paste" id="pasteBox" hidden>
             <textarea id="quickPaste" rows="5" placeholder="כל הוק בשורה חדשה"></textarea>
             <button type="button" class="s-act" id="quickPasteAdd">להוסיף ולהמשיך</button>
@@ -178,7 +179,11 @@
       <div class="panel">
         <div class="panel-head">
           <div><h2>ההוקים שלי</h2><div class="hint" id="myHooksCount"></div></div>
-          <div class="head-actions"><button class="link danger" id="hooksClear">מחיקת הכול</button></div>
+          <div class="head-actions">
+            <button class="link" id="bkSave" title="שומר קובץ עם ההוקים, הכיתובים והעיצוב">⬇ גיבוי</button>
+            <label class="link" title="שחזור מקובץ גיבוי">⬆ שחזור<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
+            <button class="link danger" id="hooksClear">מחיקת הכול</button>
+          </div>
         </div>
         <textarea id="bulkHooks" rows="4" placeholder="הדביקו הוקים משלכם — כל הוק בשורה חדשה"></textarea>
         <button class="btn small wide" id="bulkAdd" style="margin-top:8px">הוספה</button>
