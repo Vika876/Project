@@ -170,7 +170,7 @@ function updateSteps() {
 function goStep(n) {
   if (n === 1) {
     if (S.hooks.length) goTo($('hooksPanel'));
-    else goTo($('genForm'), { focus: $('genForm').querySelector('input'), block: 'start' });
+    else goTo($('quickBox'), { focus: $('quickBox').querySelector('input') });
   } else if (n === 2) {
     goTo($('clipsPanel'));
     if (!S.videos.length) setTimeout(() => $('fileInput').click(), 500);
@@ -184,8 +184,37 @@ document.querySelectorAll('#steps [data-step]').forEach((b) => b.addEventListene
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act-go]');
   if (!b) return;
-  if (b.dataset.actGo === 'gen') goTo($('genForm'), { focus: $('genForm').querySelector('input'), block: 'start' });
+  if (b.dataset.actGo === 'gen') { showQuick(true); goTo($('quickBox'), { focus: $('quickBox').querySelector('input') }); }
   if (b.dataset.actGo === 'paste') goTo($('bulkHooks'), { focus: $('bulkHooks') });
+});
+
+// ---------- быстрые хуки: 3 поля → 20 хуков сразу на станке ----------
+function showQuick(on) {
+  const box = $('quickBox');
+  if (!box) return;
+  box.hidden = !on;
+  if (on) {
+    const f = store.get('fields', {});
+    box.querySelectorAll('[data-q]').forEach((el) => { if (!el.value) el.value = f[el.dataset.q] || ''; });
+  }
+}
+$('quickMore').onclick = () => {
+  const box = $('quickBox');
+  showQuick(box.hidden);
+  if (!box.hidden) goTo(box, { focus: box.querySelector('input') });
+};
+$('quickBox').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = {};
+  $('quickBox').querySelectorAll('[data-q]').forEach((el) => (q[el.dataset.q] = el.value.trim()));
+  const f = { ...store.get('fields', {}), ...q };
+  store.set('fields', f);
+  document.querySelectorAll('[data-f]').forEach((el) => { if (q[el.dataset.f] !== undefined) el.value = q[el.dataset.f]; });
+  const have = new Set(S.hooks.map((h) => h.text));
+  const list = generateHooks(f, 40).filter((g) => !have.has(g.text)).slice(0, 20);
+  if (!list.length) return toast('נסו לנסח אחרת — לא יצאו הוקים חדשים', true);
+  addHooks(list.map((g) => ({ text: g.text })));
+  showQuick(false);
 });
 
 // ---------- хуки на машине ----------
@@ -197,9 +226,8 @@ function renderHookPick() {
   $('hooksSel').textContent = S.selHooks.size;
   $('hookPick').innerHTML = S.hooks.length
     ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span><button type="button" class="pk-edit" data-edit-hook="${h.id}" title="עריכה" aria-label="עריכת ההוק">✎</button></label>`).join('')
-    : `<div class="s-empty-act"><p>זה השלב הראשון: הטקסטים שיופיעו על הסרטונים.</p>
-        <button type="button" class="s-act" data-act-go="gen">✦ ליצור הוקים לנישה שלי</button>
-        <button type="button" class="s-act ghost" data-act-go="paste">להדביק הוקים משלי</button></div>`;
+    : '';
+  if (!S.hooks.length) showQuick(true);
   updateFormula();
 }
 $('hookPick').addEventListener('click', (e) => {
@@ -363,7 +391,7 @@ function updateFormula() {
   $('fTotal').textContent = $('stReels').textContent = n;
   const raw = S.mode === 'random' ? S.selHooks.size : S.selHooks.size * S.selClips.size;
   let hint = '';
-  if (!S.hooks.length) hint = 'שלב 1: הוסיפו הוקים — לחצו "ליצור הוקים" בכרטיס "הוקים".';
+  if (!S.hooks.length) hint = 'שלב 1: ענו על 3 שאלות בכרטיס "הוקים" — וקבלו 20 הוקים.';
   else if (!S.selHooks.size) hint = 'סמנו לפחות הוק אחד בכרטיס "הוקים".';
   else if (!S.videos.length) hint = 'שלב 2: הוסיפו סרטונים מהגלריה.';
   else if (!S.selClips.size) hint = 'סמנו לפחות סרטון אחד.';

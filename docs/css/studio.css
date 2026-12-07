@@ -388,3 +388,12 @@ body.studio [data-panel] + [data-panel] { margin-top: 44px; padding-top: 34px; b
 /* порядок как в шагах: 1 хуки → 2 видео */
 #hooksPanel { order: 1; }
 #clipsPanel { order: 2; }
+/* быстрые хуки: 3 поля прямо в карточке 1 */
+.s-quick { display: grid; gap: 10px; padding: 4px 0 8px; }
+.s-quick[hidden] { display: none; }
+.s-quick-t { margin: 0; font-weight: 800; font-size: 15px; }
+.s-quick label { display: grid; gap: 5px; font-weight: 700; font-size: 13.5px; color: #0a0a0a; }
+.s-quick input { font: 500 16px var(--font-body); padding: 11px 12px; border-radius: 12px; border: 1.5px solid #d4d4d8; background: #fff; color: #0a0a0a; width: 100%; box-sizing: border-box; }
+.s-quick input:focus { outline: none; border-color: #0a0a0a; box-shadow: 0 0 0 3px var(--lime); }
+.s-quick .s-act { padding: 13px; font-size: 16px; box-shadow: 0 4px 0 #8ea616; }
+.s-quick .s-link { justify-self: center; color: #6b6b70; text-decoration: underline; }

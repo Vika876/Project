@@ -46,11 +46,19 @@
           <div><h2><i class="s-num">1</i> הוקים לרילסים</h2><small>לחיצה — בחירה · ✎ — עריכה</small></div>
           <span class="s-count" id="hooksSel">0</span>
         </div>
+        <form class="s-quick" id="quickBox" hidden autocomplete="off">
+          <p class="s-quick-t">3 שאלות קצרות — ו-20 הוקים מוכנים</p>
+          <label>למי אתם פונים?<input data-q="audience" placeholder="הקהל שלכם, ברבים" required></label>
+          <label>מה הם רוצים להשיג?<input data-q="result" placeholder="מתחיל ב-ל…" required></label>
+          <label>מה מפריע להם היום?<input data-q="pain" placeholder="הבעיה במילים שלהם"></label>
+          <button type="submit" class="s-act">✦ קבלו הוקים</button>
+          <button type="button" class="s-link" data-act-go="paste">יש לי הוקים משלי — להדביק</button>
+        </form>
         <div class="s-hooks" id="hookPick"></div>
         <div class="s-card-foot">
           <button class="s-link" id="hooksAll">הכול</button>
           <button class="s-link" id="hooksNone">ניקוי</button>
-          <button class="s-link" data-goto="hooks">+ הוספה</button>
+          <button class="s-link" id="quickMore">✦ עוד הוקים</button>
           <span class="s-total"><span id="hooksTotal">0</span> בספרייה</span>
         </div>
       </div>
@@ -122,13 +130,13 @@
         <h2>מחולל הוקים</h2>
         <p class="hint">ספרו על עצמכם — הנוסחאות וסוכן ה-AI יתאימו את ההוקים לנישה שלכם. השדות נשמרים בדפדפן.</p>
         <div class="gen-form" id="genForm">
-          <div><label>מי אתם</label><input data-f="expert" placeholder="פסיכולוגית, מאמן כושר, מעצבת גבות"></div>
-          <div><label>למי אתם פונים (ברבים)</label><input data-f="audience" placeholder="אמהות טריות, בעלי עסקים"></div>
-          <div class="full"><label>מה הקהל רוצה (בשם פועל: "ל…")</label><input data-f="result" placeholder="לשפר את השינה של התינוק, למצוא לקוחות ראשונים"></div>
-          <div class="full"><label>הכאב (המשך למשפט "אם…")</label><input data-f="pain" placeholder="התינוק לא ישן בלילה, אין פניות מהאינסטגרם"></div>
-          <div><label>מילת קוד</label><input data-f="keyword" placeholder="שינה"></div>
-          <div><label>מה תשלחו למי שכותב אותה</label><input data-f="magnet" placeholder="מדריך שינה, רשימת תרגילים"></div>
-          <div class="full"><label>מידע נוסף ל-AI (על המוצר, הטון)</label><textarea data-f="notes" rows="2" placeholder="אני נותנת ייעוץ אונליין, טון חם וישיר"></textarea></div>
+          <div><label>מי אתם</label><input data-f="expert" placeholder="המקצוע שלכם"></div>
+          <div><label>למי אתם פונים (ברבים)</label><input data-f="audience" placeholder="הקהל שלכם, ברבים"></div>
+          <div class="full"><label>מה הקהל רוצה (בשם פועל: "ל…")</label><input data-f="result" placeholder="מתחיל ב-ל…"></div>
+          <div class="full"><label>הכאב (המשך למשפט "אם…")</label><input data-f="pain" placeholder="הבעיה במילים שלהם"></div>
+          <div><label>מילת קוד</label><input data-f="keyword" placeholder="מילה אחת"></div>
+          <div><label>מה תשלחו למי שכותב אותה</label><input data-f="magnet" placeholder="מתנה חינמית"></div>
+          <div class="full"><label>מידע נוסף ל-AI (על המוצר, הטון)</label><textarea data-f="notes" rows="2" placeholder="כמה מילים על המוצר והסגנון שלכם"></textarea></div>
         </div>
         <div class="gen-actions">
           <button class="btn" id="genFormula">✦ יצירה לפי נוסחאות <small>(חינם)</small></button>
