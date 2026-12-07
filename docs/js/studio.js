@@ -142,6 +142,52 @@ if ('IntersectionObserver' in window) {
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.goto)));
 
+// ---------- шаги 1-2-3-4: подсказывают, что делать дальше, и сами ведут к нужному месту ----------
+function pulse(el) {
+  if (!el) return;
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 2400);
+}
+function goTo(el, { focus, block = 'center' } = {}) {
+  if (!el) return;
+  el.scrollIntoView({ behavior: reduceMotionPref() ? 'auto' : 'smooth', block });
+  pulse(el);
+  if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 450);
+}
+const doneCount = () => S.results.filter((r) => r.status === 'done').length;
+function stepState() {
+  return [S.selHooks.size > 0, S.selClips.size > 0, doneCount() > 0, Boolean(S.downloaded)];
+}
+function updateSteps() {
+  const st = stepState();
+  const cur = st.findIndex((x) => !x);
+  document.querySelectorAll('#steps [data-step]').forEach((b, i) => {
+    b.classList.toggle('done', st[i]);
+    b.classList.toggle('cur', i === cur || (i === 2 && Boolean(S.running)));
+    b.querySelector('i').textContent = st[i] ? '✓' : String(i + 1);
+  });
+}
+function goStep(n) {
+  if (n === 1) {
+    if (S.hooks.length) goTo($('hooksPanel'));
+    else goTo($('genForm'), { focus: $('genForm').querySelector('input'), block: 'start' });
+  } else if (n === 2) {
+    goTo($('clipsPanel'));
+    if (!S.videos.length) setTimeout(() => $('fileInput').click(), 500);
+  } else if (n === 3) {
+    goTo($('launch'));
+  } else if (doneCount()) goTo($('dlAll'));
+  else toast('עוד אין רילסים מוכנים — קודם לוחצים "התחלת יצירה"', true);
+}
+document.querySelectorAll('#steps [data-step]').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step))));
+// кнопки в пустых состояниях
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act-go]');
+  if (!b) return;
+  if (b.dataset.actGo === 'gen') goTo($('genForm'), { focus: $('genForm').querySelector('input'), block: 'start' });
+  if (b.dataset.actGo === 'paste') goTo($('bulkHooks'), { focus: $('bulkHooks') });
+});
+
 // ---------- хуки на машине ----------
 const selectedHooks = () => S.hooks.filter((h) => S.selHooks.has(h.id));
 function renderHookPick() {
@@ -150,9 +196,53 @@ function renderHookPick() {
   $('hooksTotal').textContent = S.hooks.length;
   $('hooksSel').textContent = S.selHooks.size;
   $('hookPick').innerHTML = S.hooks.length
-    ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span></label>`).join('')
-    : `<div class="empty">עוד אין הוקים. הוסיפו משלכם או צרו אותם בחלק "הוקים וכיתובים" למטה.</div>`;
+    ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span><button type="button" class="pk-edit" data-edit-hook="${h.id}" title="עריכה" aria-label="עריכת ההוק">✎</button></label>`).join('')
+    : `<div class="s-empty-act"><p>זה השלב הראשון: הטקסטים שיופיעו על הסרטונים.</p>
+        <button type="button" class="s-act" data-act-go="gen">✦ ליצור הוקים לנישה שלי</button>
+        <button type="button" class="s-act ghost" data-act-go="paste">להדביק הוקים משלי</button></div>`;
   updateFormula();
+}
+$('hookPick').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-edit-hook]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  editHook(b.dataset.editHook);
+});
+function editHook(id) {
+  const h = S.hooks.find((x) => x.id === id);
+  if (!h) return;
+  const m = modal(`<h2>עריכת הוק</h2>
+    <label for="ehText">הטקסט על הסרטון</label>
+    <textarea id="ehText" rows="3">${esc(h.text)}</textarea>
+    <label for="ehCap" style="margin-top:14px">כיתוב לפוסט <small>(לא חובה)</small></label>
+    <textarea id="ehCap" rows="5" placeholder="הטקסט שיופיע מתחת לרילס באינסטגרם">${esc(h.caption)}</textarea>
+    <div class="modal-actions">
+      <button class="btn danger" id="ehDel">מחיקה</button>
+      <button class="btn ghost" data-close>ביטול</button>
+      <button class="btn accent" id="ehSave">שמירה ✓</button>
+    </div>`);
+  const ta = m.querySelector('#ehText');
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 50);
+  m.querySelector('#ehSave').onclick = () => {
+    const t = ta.value.trim();
+    if (!t) return toast('הטקסט ריק', true);
+    h.text = t.slice(0, 300);
+    h.caption = m.querySelector('#ehCap').value.trim();
+    saveHooks();
+    renderHooksAll();
+    closeModal();
+    toast('נשמר ✓');
+  };
+  m.querySelector('#ehDel').onclick = () => {
+    S.hooks = S.hooks.filter((x) => x.id !== id);
+    S.selHooks.delete(id);
+    saveHooks();
+    saveSel();
+    renderHooksAll();
+    closeModal();
+    toast('ההוק נמחק');
+  };
 }
 $('hookPick').addEventListener('change', (e) => {
   const id = e.target.dataset.id;
@@ -237,8 +327,10 @@ async function addFiles(files) {
   bar.hidden = true;
   bar.querySelector('em').textContent = '';
   if (errors.length) modal(`<h2>לא הכול נטען</h2><ul>${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul><div class="modal-actions"><button class="btn" data-close>אישור</button></div>`);
-  else toast('הסרטונים נוספו');
+  else toast(S.selHooks.size ? 'הסרטונים נוספו ✓ עכשיו — "התחלת יצירה"' : 'הסרטונים נוספו ✓ עכשיו בחרו הוקים');
   drawPreview();
+  updateFormula();
+  setTimeout(() => pulse(S.selHooks.size ? $('launch') : $('hooksPanel')), 600);
 }
 $('fileInput').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 const drop = $('drop');
@@ -271,8 +363,13 @@ function updateFormula() {
   $('fTotal').textContent = $('stReels').textContent = n;
   const raw = S.mode === 'random' ? S.selHooks.size : S.selHooks.size * S.selClips.size;
   let hint = '';
-  if (!S.selHooks.size || !S.selClips.size) hint = 'בחרו הוקים וסרטונים — והמכונה תעשה את השאר.';
-  else if (raw > n) hint = `בהפעלה אחת — עד ${MAX_PER_RUN} רילסים.`;
+  if (!S.hooks.length) hint = 'שלב 1: הוסיפו הוקים — לחצו "ליצור הוקים" בכרטיס "הוקים".';
+  else if (!S.selHooks.size) hint = 'סמנו לפחות הוק אחד בכרטיס "הוקים".';
+  else if (!S.videos.length) hint = 'שלב 2: הוסיפו סרטונים מהגלריה.';
+  else if (!S.selClips.size) hint = 'סמנו לפחות סרטון אחד.';
+  else if (S.running) hint = 'עורכת… אפשר לחכות כאן, הרילסים מופיעים בכרטיס 4.';
+  else if (doneCount() && !S.downloaded) hint = 'הרילסים מוכנים ✓ הורידו אותם בכרטיס 4 למטה.';
+  else hint = raw > n ? `הכול מוכן ✓ לחצו "התחלת יצירה" (בהפעלה אחת — עד ${MAX_PER_RUN} רילסים).` : 'הכול מוכן ✓ לחצו "התחלת יצירה".';
   $('launchHint').textContent = S.supported ? hint : 'הדפדפן הזה לא תומך בעריכה — פתחו ב-Chrome או Edge.';
   const off = n === 0 || Boolean(S.running) || !S.supported;
   $('launch').disabled = off;
@@ -281,6 +378,8 @@ function updateFormula() {
   $('tbRun').hidden = Boolean(S.running);
   $('tbStop').hidden = !S.running;
   $('tbSound').textContent = S.audio ? '🔊 סאונד: פועל' : '🔇 סאונד: כבוי';
+  $('launchHint').classList.toggle('ready', !off);
+  updateSteps();
 }
 
 // ---------- окно «Оформление» ----------
@@ -566,6 +665,7 @@ async function launch() {
     updateFormula();
     renderResultsHead();
     toast(run.done ? `מוכן! ${nReels(run.done)} תוך ${secs} שניות` : 'העריכה לא הצליחה', !run.done);
+    if (run.done) setTimeout(() => goTo($('dlAll')), 700);
   }
 }
 $('launch').addEventListener('click', launch);
@@ -621,6 +721,9 @@ function renderResultsHead() {
   const done = S.results.filter((r) => r.status === 'done').length;
   $('resCount').textContent = done;
   $('zipBtn').hidden = !done || Boolean(S.running);
+  $('dlAll').hidden = $('zipBtn').hidden;
+  $('dlAll').textContent = `⬇ להוריד את כל ${done === 1 ? 'הרילס' : `${done} הרילסים`} (ZIP)`;
+  updateSteps();
   $('clearRes').hidden = !S.results.length || Boolean(S.running);
   $('resEmpty').hidden = S.results.length > 0;
 }
@@ -637,13 +740,16 @@ $('reels').addEventListener('click', (e) => {
         <button class="btn ghost" id="pCopy">${r.caption ? '⧉ להעתיק כיתוב' : '⧉ להעתיק הוק'}</button>
         <button class="btn" id="pDl">⬇ להוריד mp4</button>
       </div></div>`);
-  m.querySelector('#pDl').onclick = () => download(r.blob, `${slug(r.hook)}.mp4`);
+  m.querySelector('#pDl').onclick = () => { S.downloaded = true; updateSteps(); download(r.blob, `${slug(r.hook)}.mp4`); };
   m.querySelector('#pCopy').onclick = () => copy(r.caption || r.hook);
 });
 $('modal').addEventListener('click', (e) => {
   if (e.target.id === 'modal' || e.target.closest('[data-close]')) $('modalCard').querySelector('video')?.pause();
 }, true);
+$('dlAll').onclick = () => $('zipBtn').click();
 $('zipBtn').onclick = () => {
+  S.downloaded = true;
+  updateSteps();
   const done = S.results.filter((r) => r.status === 'done');
   const entries = done.map((r, i) => ({ name: `${String(i + 1).padStart(3, '0')}_${slug(r.hook)}.mp4`, bytes: r.bytes, blob: r.blob, crc: r.crc }));
   const captions = entries.map((e, i) => `${e.name}\nהוק: ${done[i].hook}\n${done[i].caption ? `תיאור:\n${done[i].caption}\n` : ''}`).join('\n-----\n\n');
@@ -651,6 +757,7 @@ $('zipBtn').onclick = () => {
   download(makeZip(entries), `reels_${new Date().toISOString().slice(0, 10)}.zip`);
 };
 $('clearRes').onclick = () => {
+  S.downloaded = false;
   S.results.forEach((r) => r.url && URL.revokeObjectURL(r.url));
   S.results = [];
   S.lastRun = null;
@@ -697,7 +804,13 @@ function addHooks(items) {
   saveHooks();
   saveSel();
   renderHooksAll();
-  toast(`נוספו: ${added.length}`);
+  toast(`נוספו ${nHooks(added.length)} ✓ הם כבר מסומנים במכונה`);
+  // сами возвращаемся к станку и показываем, что делать дальше
+  setTimeout(() => {
+    goTo($('hooksPanel'));
+    if (!S.selClips.size) setTimeout(() => pulse($('drop')), 1200);
+    else setTimeout(() => pulse($('launch')), 1200);
+  }, 350);
 }
 $('genAdd').onclick = () => {
   const texts = S.gen.filter((g) => g.on).map((g) => g.text);

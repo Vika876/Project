@@ -24,10 +24,11 @@
       <div class="s-sub">סטודיו לרילסים בכמויות</div>
     </div>
   </div>
-  <nav class="s-tabs" id="tabs">
-    <button data-tab="machine" class="on">⚙ המכונה</button>
-    <button data-tab="hooks">✎ הוקים</button>
-    <button data-tab="inspo">✧ השראה</button>
+  <nav class="s-steps" id="steps" aria-label="שלבי העבודה">
+    <button data-step="1"><i>1</i><span>הוקים</span></button>
+    <button data-step="2"><i>2</i><span>סרטונים</span></button>
+    <button data-step="3"><i>3</i><span>יצירה</span></button>
+    <button data-step="4"><i>4</i><span>הורדה</span></button>
   </nav>
   <div class="s-stats">
     <div><b id="stHooks">0</b><span>הוקים</span></div>
@@ -42,7 +43,7 @@
     <div class="s-col s-inputs">
       <div class="s-card" id="hooksPanel">
         <div class="s-card-head">
-          <div><h2>✦ הוקים לרילסים</h2><small>טקסטים שעוצרים גלילה</small></div>
+          <div><h2><i class="s-num">1</i> הוקים לרילסים</h2><small>לחיצה — בחירה · ✎ — עריכה</small></div>
           <span class="s-count" id="hooksSel">0</span>
         </div>
         <div class="s-hooks" id="hookPick"></div>
@@ -55,7 +56,7 @@
       </div>
       <div class="s-card" id="clipsPanel">
         <div class="s-card-head">
-          <div><h2>✦ סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
+          <div><h2><i class="s-num">2</i> סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
           <span class="s-count" id="clipsSel">0</span>
         </div>
         <label class="drop s-drop" id="drop">
@@ -75,7 +76,7 @@
     <div class="s-col s-center">
       <button class="s-start" id="launch">
         <span class="s-start-fill" id="mBarWrap" hidden><i id="mBar"></i></span>
-        <span class="s-start-label">▶ התחלת יצירה</span>
+        <span class="s-start-label"><i class="s-num">3</i> התחלת יצירה ▶</span>
       </button>
       <div class="m-wrap" id="machine">
         <div class="m-belt in" aria-hidden="true"><span></span></div>
@@ -97,17 +98,18 @@
       <div class="m-stats" id="mStats" hidden><div><small>זמן</small><b id="msTime">0:00</b></div><div><small>מוכנים</small><b class="hl" id="msDone">0</b></div><div><small>נשארו</small><b id="msLeft">0</b></div></div>
       <div class="m-sub">הוק + סרטון נכנסים מימין · רילס מוכן יוצא משמאל</div>
       <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
-      <div class="m-hint" id="launchHint"></div>
+      <div class="m-hint" id="launchHint" aria-live="polite"></div>
     </div>
 
     <div class="s-col s-out">
       <div class="s-card s-finished">
         <div class="s-card-head">
-          <div><h2>✦ רילסים מוכנים</h2><small>כל הוק פוגש כל סרטון</small></div>
+          <div><h2><i class="s-num">4</i> רילסים מוכנים</h2><small>לחיצה על רילס — צפייה והורדה</small></div>
           <span class="s-count" id="resCount">0</span>
         </div>
         <div class="s-reels" id="reels"></div>
-        <div class="s-empty" id="resEmpty">הרילסים המוכנים יופיעו כאן</div>
+        <div class="s-empty" id="resEmpty">כאן יופיעו הרילסים המוכנים</div>
+        <button class="s-dl" id="dlAll" hidden>⬇ להוריד את כל הרילסים (ZIP)</button>
         <div class="s-card-foot s-note">פחות עבודה שחורה. יותר תוכן.</div>
       </div>
     </div>

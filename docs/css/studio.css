@@ -351,3 +351,40 @@ body.studio [data-panel] + [data-panel] { margin-top: 44px; padding-top: 34px; b
 .s-sec-title { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font: 900 clamp(24px, 3vw, 32px)/1.1 'Rubik', var(--font-head); color: #0a0a0a; }
 .s-sec-title span { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--lime); font-size: 18px; }
 .s-sec-title small { font: 500 14px var(--font-body); color: var(--f-muted); }
+
+/* ===== Простота: шаги 1-2-3-4, номера, подсказки, подсветка следующего шага ===== */
+.s-steps { display: flex; gap: 6px; background: #f4f4f5; padding: 5px; border-radius: 999px; }
+.s-steps button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: #6b6b70; font: 700 14px var(--font-body); padding: 7px 14px 7px 10px; border-radius: 999px; cursor: pointer; }
+.s-steps i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e4e4e7; color: #0a0a0a; font: 800 12px var(--font-body); }
+.s-steps button.done { color: #0a0a0a; }
+.s-steps button.done i { background: var(--lime); }
+.s-steps button.cur { background: #0a0a0a; color: #fff; }
+.s-steps button.cur i { background: var(--lime); color: #0a0a0a; }
+@media (max-width: 900px) { .s-steps { justify-self: center; } .s-steps button { padding: 6px 10px 6px 8px; font-size: 13px; } }
+@media (max-width: 380px) { .s-steps span { display: none; } }
+.s-num { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #0a0a0a; color: var(--lime); font: 800 13px var(--font-body); vertical-align: 2px; margin-inline-end: 4px; }
+.s-card h2 { display: flex; align-items: center; gap: 6px; }
+.s-start .s-num { background: #0a0a0a; color: var(--lime); }
+.s-start { height: 52px; font-size: 17px; }
+.m-hint { font-weight: 600; color: #0a0a0a; background: #f4f4f5; border-radius: 12px; padding: 8px 12px; display: inline-block; }
+.m-hint.ready { background: var(--lime); }
+.m-hint:empty { display: none; }
+/* пустой список хуков — две понятные кнопки */
+.s-empty-act { width: 100%; text-align: center; padding: 12px 6px; display: grid; gap: 8px; }
+.s-empty-act p { margin: 0 0 4px; color: #6b6b70; font-size: 13.5px; }
+.s-act { border: 0; border-radius: 12px; padding: 11px 14px; font: 800 14px var(--font-body); cursor: pointer; background: var(--lime); color: #0a0a0a; }
+.s-act.ghost { background: #fff; box-shadow: inset 0 0 0 1.5px #d4d4d8; font-weight: 700; }
+/* редактирование хука */
+.s-hooks .pick { position: relative; padding-inline-end: 34px; }
+.pk-edit { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border: 0; border-radius: 8px; background: rgba(0,0,0,.06); color: inherit; cursor: pointer; font-size: 13px; }
+.pick.on .pk-edit { background: rgba(255,255,255,.16); }
+.pk-edit:hover { background: var(--lime); color: #0a0a0a; }
+/* большая кнопка «скачать всё» */
+.s-dl { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 14px; padding: 14px; background: var(--lime); color: #0a0a0a; font: 800 16px var(--font-body); cursor: pointer; box-shadow: 0 5px 0 #8ea616; }
+/* подсветка следующего шага */
+.pulse { animation: sPulse 1.2s ease-out 2; }
+@keyframes sPulse { 0% { box-shadow: 0 0 0 0 rgba(216, 245, 74, .95); } 100% { box-shadow: 0 0 0 16px rgba(216, 245, 74, 0); } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 3px solid var(--lime); } }
+/* порядок как в шагах: 1 хуки → 2 видео */
+#hooksPanel { order: 1; }
+#clipsPanel { order: 2; }
