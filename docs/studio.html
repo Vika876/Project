@@ -25,10 +25,10 @@
     </div>
   </div>
   <nav class="s-steps" id="steps" aria-label="שלבי העבודה">
-    <button data-step="1"><i>1</i><span>הוקים</span></button>
-    <button data-step="2"><i>2</i><span>סרטונים</span></button>
-    <button data-step="3"><i>3</i><span>יצירה</span></button>
-    <button data-step="4"><i>4</i><span>הורדה</span></button>
+    <button data-step="1"><i>1</i><span>הקהל</span></button>
+    <button data-step="2"><i>2</i><span>הוקים</span></button>
+    <button data-step="3"><i>3</i><span>סרטונים</span></button>
+    <button data-step="4"><i>4</i><span>רילסים</span></button>
   </nav>
   <div class="s-stats">
     <div><b id="stHooks">0</b><span>הוקים</span></div>
@@ -41,19 +41,36 @@
   <!-- המכונה -->
   <section data-panel="machine" class="s-stage">
     <div class="s-col s-inputs">
-      <div class="s-card" id="hooksPanel">
-        <div class="s-card-head">
-          <div><h2><i class="s-num">1</i> הוקים לרילסים</h2><small>לחיצה — בחירה · ✎ — עריכה</small></div>
-          <span class="s-count" id="hooksSel">0</span>
-        </div>
-        <form class="s-quick" id="quickBox" hidden autocomplete="off">
-          <p class="s-quick-t">3 שאלות קצרות — ו-20 הוקים מוכנים</p>
+      <div class="s-card s-wiz" id="askPanel" data-only="1">
+        <div class="s-wiz-top"><i class="s-num">1</i> ספרו על הקהל שלכם</div>
+        <p class="s-wiz-sub">3 שאלות קצרות — ומקבלים הוקים מוכנים לרילסים</p>
+        <form class="s-quick" id="quickBox" autocomplete="off">
           <label>למי אתם פונים?<input data-q="audience" placeholder="הקהל שלכם, ברבים" required></label>
           <label>מה הם רוצים להשיג?<input data-q="result" placeholder="מתחיל ב-ל…" required></label>
           <label>מה מפריע להם היום?<input data-q="pain" placeholder="הבעיה במילים שלהם"></label>
-          <button type="submit" class="s-act">✦ קבלו הוקים</button>
-          <button type="button" class="s-link" data-act-go="paste">יש לי הוקים משלי — להדביק</button>
+          <button type="submit" class="s-act s-big">✦ הראו לי הוקים</button>
+          <button type="button" class="s-link" id="pasteToggle">יש לי הוקים משלי — להדביק</button>
+          <div class="s-paste" id="pasteBox" hidden>
+            <textarea id="quickPaste" rows="5" placeholder="כל הוק בשורה חדשה"></textarea>
+            <button type="button" class="s-act" id="quickPasteAdd">להוסיף ולהמשיך</button>
+          </div>
         </form>
+      </div>
+      <div class="s-card s-wiz" id="pickPanel" data-only="2">
+        <div class="s-wiz-top"><i class="s-num">2</i> ההוקים שלכם מוכנים</div>
+        <p class="s-wiz-sub">הורידו סימון ממה שלא מתאים · ✎ — עריכה</p>
+        <div class="s-hooks" id="pkList"></div>
+        <button type="button" class="s-act s-big" id="pkAdd">✓ להוסיף ולהמשיך לסרטונים</button>
+        <div class="s-wiz-row">
+          <button type="button" class="s-link" id="pkBack">→ חזרה לשאלות</button>
+          <button type="button" class="s-link" id="pkMore">↻ הוקים אחרים</button>
+        </div>
+      </div>
+      <div class="s-card" id="hooksPanel" data-only="3">
+        <div class="s-card-head">
+          <div><h2><i class="s-num">2</i> ההוקים שלכם</h2><small>לחיצה — בחירה · ✎ — עריכה</small></div>
+          <span class="s-count" id="hooksSel">0</span>
+        </div>
         <div class="s-hooks" id="hookPick"></div>
         <div class="s-card-foot">
           <button class="s-link" id="hooksAll">הכול</button>
@@ -62,9 +79,9 @@
           <span class="s-total"><span id="hooksTotal">0</span> בספרייה</span>
         </div>
       </div>
-      <div class="s-card" id="clipsPanel">
+      <div class="s-card" id="clipsPanel" data-only="3">
         <div class="s-card-head">
-          <div><h2><i class="s-num">2</i> סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
+          <div><h2><i class="s-num">3</i> סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
           <span class="s-count" id="clipsSel">0</span>
         </div>
         <label class="drop s-drop" id="drop">
@@ -81,10 +98,10 @@
       </div>
     </div>
 
-    <div class="s-col s-center">
+    <div class="s-col s-center" data-only="3">
       <button class="s-start" id="launch">
         <span class="s-start-fill" id="mBarWrap" hidden><i id="mBar"></i></span>
-        <span class="s-start-label"><i class="s-num">3</i> התחלת יצירה ▶</span>
+        <span class="s-start-label">התחלת יצירה ▶</span>
       </button>
       <div class="m-wrap" id="machine">
         <div class="m-belt in" aria-hidden="true"><span></span></div>
@@ -109,7 +126,7 @@
       <div class="m-hint" id="launchHint" aria-live="polite"></div>
     </div>
 
-    <div class="s-col s-out">
+    <div class="s-col s-out" data-only="3">
       <div class="s-card s-finished">
         <div class="s-card-head">
           <div><h2><i class="s-num">4</i> רילסים מוכנים</h2><small>לחיצה על רילס — צפייה והורדה</small></div>
@@ -123,7 +140,7 @@
     </div>
   </section>
 
-  <section data-panel="hooks">
+  <section data-panel="hooks" data-only="3">
     <h2 class="s-sec-title"><span>✎</span><div>הוקים וכיתובים<br><small>מחולל לפי נוסחאות, סוכן AI והספרייה שלכם</small></div></h2>
     <div class="two-col">
       <div class="panel">
@@ -182,7 +199,7 @@
   </section>
 
   <!-- השראה -->
-  <section data-panel="inspo">
+  <section data-panel="inspo" data-only="3">
     <h2 class="s-sec-title"><span>✧</span><div>השראה וסגנון טקסט<br><small>עיצוב כמו ברילס שאהבתם</small></div></h2>
     <div class="inspo-grid">
       <div class="s-card">
@@ -243,7 +260,7 @@
   </section>
 </main>
 
-<footer class="s-toolbar" id="toolbar">
+<footer class="s-toolbar" id="toolbar" data-only="3">
   <button class="s-pill primary" id="tbRun">⚡ הפעלה</button>
   <button class="s-pill" id="tbStop" hidden>⏸ עצירה</button>
   <button class="s-pill" id="tbSound">🔊 סאונד: פועל</button>

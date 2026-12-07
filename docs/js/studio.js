@@ -156,66 +156,132 @@ function goTo(el, { focus, block = 'center' } = {}) {
 }
 const doneCount = () => S.results.filter((r) => r.status === 'done').length;
 function stepState() {
-  return [S.selHooks.size > 0, S.selClips.size > 0, doneCount() > 0, Boolean(S.downloaded)];
+  return [Boolean(S.hooks.length || S.gen.length), S.hooks.length > 0, S.selClips.size > 0, doneCount() > 0];
 }
 function updateSteps() {
   const st = stepState();
-  const cur = st.findIndex((x) => !x);
+  const w = S.wiz || 1;
+  let cur = w - 1;
+  if (w === 3) { cur = st.findIndex((x, i) => i >= 2 && !x); if (cur < 0) cur = 3; }
   document.querySelectorAll('#steps [data-step]').forEach((b, i) => {
-    b.classList.toggle('done', st[i]);
-    b.classList.toggle('cur', i === cur || (i === 2 && Boolean(S.running)));
-    b.querySelector('i').textContent = st[i] ? '✓' : String(i + 1);
+    b.classList.toggle('done', st[i] && i !== cur);
+    b.classList.toggle('cur', i === cur);
+    b.querySelector('i').textContent = st[i] && i !== cur ? '✓' : String(i + 1);
   });
 }
+// экраны мастера: 1 вопросы, 2 готовые хуки, 3 видео + создание + рилсы
+function setWiz(n, scroll = true) {
+  S.wiz = n;
+  document.body.dataset.wiz = String(n);
+  if (n === 1) fillQuick();
+  if (n === 2) renderPick();
+  if (n === 3) drawPreview();
+  updateSteps();
+  if (scroll) window.scrollTo({ top: 0, behavior: reduceMotionPref() ? 'auto' : 'smooth' });
+}
 function goStep(n) {
-  if (n === 1) {
-    if (S.hooks.length) goTo($('hooksPanel'));
-    else goTo($('quickBox'), { focus: $('quickBox').querySelector('input') });
-  } else if (n === 2) {
+  if (n === 1) return setWiz(1);
+  if (n === 2) {
+    if (S.gen.length) return setWiz(2);
+    if (S.hooks.length) { setWiz(3, false); return goTo($('hooksPanel')); }
+    return setWiz(1);
+  }
+  if (!S.hooks.length) { setWiz(1); return toast('קודם — 3 שאלות על הקהל', true); }
+  setWiz(3, false);
+  if (n === 3) {
     goTo($('clipsPanel'));
     if (!S.videos.length) setTimeout(() => $('fileInput').click(), 500);
-  } else if (n === 3) {
-    goTo($('launch'));
   } else if (doneCount()) goTo($('dlAll'));
-  else toast('עוד אין רילסים מוכנים — קודם לוחצים "התחלת יצירה"', true);
+  else goTo($('launch'));
 }
 document.querySelectorAll('#steps [data-step]').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step))));
 // кнопки в пустых состояниях
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act-go]');
   if (!b) return;
-  if (b.dataset.actGo === 'gen') { showQuick(true); goTo($('quickBox'), { focus: $('quickBox').querySelector('input') }); }
-  if (b.dataset.actGo === 'paste') goTo($('bulkHooks'), { focus: $('bulkHooks') });
+  if (b.dataset.actGo === 'gen') setWiz(1);
 });
 
-// ---------- быстрые хуки: 3 поля → 20 хуков сразу на станке ----------
-function showQuick(on) {
-  const box = $('quickBox');
-  if (!box) return;
-  box.hidden = !on;
-  if (on) {
-    const f = store.get('fields', {});
-    box.querySelectorAll('[data-q]').forEach((el) => { if (!el.value) el.value = f[el.dataset.q] || ''; });
-  }
+// ---------- шаг 1: 3 вопроса · шаг 2: готовые хуки с выбором ----------
+function fillQuick() {
+  const f = store.get('fields', {});
+  $('quickBox').querySelectorAll('[data-q]').forEach((el) => { if (!el.value) el.value = f[el.dataset.q] || ''; });
+  setTimeout(() => { const e = $('quickBox').querySelector('input:invalid, input'); if (e && !matchMedia('(hover: none)').matches) e.focus({ preventScroll: true }); }, 300);
 }
-$('quickMore').onclick = () => {
-  const box = $('quickBox');
-  showQuick(box.hidden);
-  if (!box.hidden) goTo(box, { focus: box.querySelector('input') });
-};
-$('quickBox').addEventListener('submit', (e) => {
-  e.preventDefault();
+function quickFields() {
   const q = {};
   $('quickBox').querySelectorAll('[data-q]').forEach((el) => (q[el.dataset.q] = el.value.trim()));
   const f = { ...store.get('fields', {}), ...q };
   store.set('fields', f);
   document.querySelectorAll('[data-f]').forEach((el) => { if (q[el.dataset.f] !== undefined) el.value = q[el.dataset.f]; });
-  const have = new Set(S.hooks.map((h) => h.text));
-  const list = generateHooks(f, 40).filter((g) => !have.has(g.text)).slice(0, 20);
-  if (!list.length) return toast('נסו לנסח אחרת — לא יצאו הוקים חדשים', true);
-  addHooks(list.map((g) => ({ text: g.text })));
-  showQuick(false);
+  return f;
+}
+function makePick(f) {
+  const skip = new Set([...S.hooks, ...S.gen].map((h) => h.text));
+  return generateHooks(f, 60).filter((g) => !skip.has(g.text)).slice(0, 20).map((g) => ({ text: g.text, on: true }));
+}
+function renderPick() {
+  $('pkList').innerHTML = S.gen.map((g, i) => `<label class="pick${g.on ? ' on' : ''}"><input type="checkbox" data-i="${i}" ${g.on ? 'checked' : ''}><span>${esc(g.text)}</span><button type="button" class="pk-edit" data-pk-edit="${i}" aria-label="עריכה">✎</button></label>`).join('');
+  const n = S.gen.filter((g) => g.on).length;
+  $('pkAdd').textContent = n ? `✓ להוסיף ${nHooks(n)} ולהמשיך לסרטונים` : 'סמנו לפחות הוק אחד';
+  $('pkAdd').disabled = !n;
+}
+$('pkList').addEventListener('change', (e) => {
+  const g = S.gen[Number(e.target.dataset.i)];
+  if (!g) return;
+  g.on = e.target.checked;
+  renderPick();
 });
+$('pkList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pk-edit]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const g = S.gen[Number(b.dataset.pkEdit)];
+  const m = modal(`<h2>עריכת הוק</h2><textarea id="pkText" rows="3">${esc(g.text)}</textarea>
+    <div class="modal-actions"><button class="btn ghost" data-close>ביטול</button><button class="btn accent" id="pkSave">שמירה ✓</button></div>`);
+  const ta = m.querySelector('#pkText');
+  setTimeout(() => ta.focus(), 50);
+  m.querySelector('#pkSave').onclick = () => {
+    if (!ta.value.trim()) return toast('הטקסט ריק', true);
+    g.text = ta.value.trim().slice(0, 300);
+    g.on = true;
+    closeModal();
+    renderPick();
+  };
+});
+$('quickBox').addEventListener('submit', (e) => {
+  e.preventDefault();
+  S.gen = [];
+  S.gen = makePick(quickFields());
+  if (!S.gen.length) return toast('נסו לנסח אחרת — לא יצאו הוקים חדשים', true);
+  setWiz(2);
+});
+$('pkMore').onclick = () => {
+  const more = makePick(quickFields());
+  if (!more.length) return toast('אין עוד וריאציות — שנו קצת את התשובות', true);
+  S.gen = more;
+  renderPick();
+  window.scrollTo({ top: 0, behavior: reduceMotionPref() ? 'auto' : 'smooth' });
+};
+$('pkBack').onclick = () => setWiz(1);
+$('pkAdd').onclick = () => {
+  const texts = S.gen.filter((g) => g.on).map((g) => g.text);
+  if (!texts.length) return;
+  S.gen = [];
+  addHooks(texts.map((text) => ({ text })));
+};
+$('pasteToggle').onclick = () => {
+  $('pasteBox').hidden = !$('pasteBox').hidden;
+  if (!$('pasteBox').hidden) $('quickPaste').focus();
+};
+$('quickPasteAdd').onclick = () => {
+  const lines = $('quickPaste').value.split('\n').map((x) => x.replace(/^\s*(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean);
+  if (!lines.length) return toast('הדביקו הוקים — כל הוק בשורה חדשה', true);
+  $('quickPaste').value = '';
+  addHooks(lines.map((text) => ({ text })));
+};
+$('quickMore').onclick = () => setWiz(1);
 
 // ---------- хуки на машине ----------
 const selectedHooks = () => S.hooks.filter((h) => S.selHooks.has(h.id));
@@ -227,7 +293,7 @@ function renderHookPick() {
   $('hookPick').innerHTML = S.hooks.length
     ? S.hooks.map((h) => `<label class="pick${S.selHooks.has(h.id) ? ' on' : ''}" data-hook="${h.id}"><input type="checkbox" data-id="${h.id}" ${S.selHooks.has(h.id) ? 'checked' : ''}><span>${esc(h.text)}${h.caption ? '<small>+ כיתוב</small>' : ''}</span><button type="button" class="pk-edit" data-edit-hook="${h.id}" title="עריכה" aria-label="עריכת ההוק">✎</button></label>`).join('')
     : '';
-  if (!S.hooks.length) showQuick(true);
+  if (!S.hooks.length && S.wiz === 3) setWiz(1, false);
   updateFormula();
 }
 $('hookPick').addEventListener('click', (e) => {
@@ -833,12 +899,9 @@ function addHooks(items) {
   saveSel();
   renderHooksAll();
   toast(`נוספו ${nHooks(added.length)} ✓ הם כבר מסומנים במכונה`);
-  // сами возвращаемся к станку и показываем, что делать дальше
-  setTimeout(() => {
-    goTo($('hooksPanel'));
-    if (!S.selClips.size) setTimeout(() => pulse($('drop')), 1200);
-    else setTimeout(() => pulse($('launch')), 1200);
-  }, 350);
+  // сразу экран 3: видео и создание
+  setWiz(3, false);
+  setTimeout(() => goTo(S.selClips.size ? $('launch') : $('clipsPanel'), { block: 'start' }), 200);
 }
 $('genAdd').onclick = () => {
   const texts = S.gen.filter((g) => g.on).map((g) => g.text);
@@ -1167,5 +1230,6 @@ function initInspo() {
   startDemo();
   const tab = location.hash.slice(1);
   const first = ['hooks', 'inspo'].includes(tab) ? tab : 'machine';
-  showTab(first, first !== 'machine');
+  setWiz(S.hooks.length ? 3 : 1, false);
+  showTab(first, first !== 'machine' && S.hooks.length > 0);
 })();

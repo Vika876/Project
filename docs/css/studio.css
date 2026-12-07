@@ -397,3 +397,30 @@ body.studio [data-panel] + [data-panel] { margin-top: 44px; padding-top: 34px; b
 .s-quick input:focus { outline: none; border-color: #0a0a0a; box-shadow: 0 0 0 3px var(--lime); }
 .s-quick .s-act { padding: 13px; font-size: 16px; box-shadow: 0 4px 0 #8ea616; }
 .s-quick .s-link { justify-self: center; color: #6b6b70; text-decoration: underline; }
+
+/* ===== Мастер по шагам: 1 вопросы → 2 хуки → 3 видео и рилсы ===== */
+body[data-wiz="1"] [data-only]:not([data-only~="1"]),
+body[data-wiz="2"] [data-only]:not([data-only~="2"]),
+body[data-wiz="3"] [data-only]:not([data-only~="3"]) { display: none !important; }
+body:not([data-wiz]) [data-only="1"], body:not([data-wiz]) [data-only="2"] { display: none; }
+body[data-wiz="1"] .s-stage, body[data-wiz="2"] .s-stage { grid-template-columns: minmax(0, 600px); justify-content: center; }
+body[data-wiz="1"] .s-stats, body[data-wiz="2"] .s-stats { display: none; }
+body[data-wiz="1"] .s-main, body[data-wiz="2"] .s-main { padding-bottom: 40px; }
+.s-wiz { padding: 22px 18px; }
+.s-wiz-top { display: flex; align-items: center; gap: 8px; font: 900 22px var(--font-display, var(--font-body)); color: #0a0a0a; }
+.s-wiz-top .s-num { width: 30px; height: 30px; font-size: 15px; }
+.s-wiz-sub { margin: 6px 0 16px; color: #6b6b70; font-size: 15px; }
+.s-big { width: 100%; padding: 15px !important; font-size: 17px !important; box-shadow: 0 5px 0 #8ea616; }
+.s-act:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.s-wiz-row { display: flex; justify-content: space-between; margin-top: 14px; }
+.s-wiz-row .s-link { color: #0a0a0a; font-size: 14px; }
+#pkList { margin-bottom: 16px; max-height: none; }
+.s-paste { display: grid; gap: 8px; }
+.s-paste[hidden] { display: none; }
+.s-paste textarea { font: 500 15px var(--font-body); padding: 10px 12px; border-radius: 12px; border: 1.5px solid #d4d4d8; width: 100%; box-sizing: border-box; resize: vertical; }
+#pickPanel .pick { position: relative; padding-inline-end: 34px; }
+/* шаг 2: один хук в строке, кнопка «добавить» всегда под рукой */
+#pkList .pick { flex: 1 1 100%; }
+#pkAdd { position: sticky; bottom: 12px; z-index: 5; }
+.s-main { overflow-x: clip; }
+@media (max-width: 430px) { .s-steps { gap: 2px; padding: 4px; max-width: 100%; } .s-steps button { padding: 6px 8px 6px 6px; gap: 5px; font-size: 12.5px; } .s-steps i { width: 22px; height: 22px; } }
