@@ -52,7 +52,7 @@ import { SITE, currentPrice } from './config.js';
         const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
         const d = Math.floor(s / 86400);
         const hms = [Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60].map((x) => String(x).padStart(2, '0')).join(':');
-        $('timer').textContent = d ? `${d} ימים · ${hms}` : hms;
+        $('timer').textContent = d ? `${d === 1 ? 'יום אחד' : `${d} ימים`} · ${hms}` : hms;
         if (s === 0) $('promo').hidden = true;
       };
       tick();
@@ -62,6 +62,7 @@ import { SITE, currentPrice } from './config.js';
 
 // ---------- мозаика ----------
 const mosaic = $('mosaicBg');
+if (mosaic)
 for (let i = 0; i < 48; i++) {
   const d = document.createElement('div');
   d.className = `ph ${PH[(i * 7) % PH.length]}`;
