@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>שישה סקילים חינמיים ל-Claude: שורה אחת — אנימציה</title>
+  <meta name="description" content="מוסיפים שישה סקילים ל-Claude פעם אחת, כותבים שורה אחת — ו-Claude מכין אנימציה קצרה בלופ.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="skilldrop.css">
+</head>
+<body class="locked">
+  <header class="top">
+    <a href="#top" class="logo"><span class="logo-dot">ר</span> <b data-brand></b></a>
+    <nav><a href="#setup">התקנה</a><a href="#prompts">פרומפטים</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <span class="pill">מדריך חינמי · SKILLDROP</span>
+      <h1>כותבים <mark>שורה אחת</mark><br>ו-Claude מכין אנימציה</h1>
+      <p class="lead">שישה הסקילים מהרילס. מוסיפים פעם אחת — ואז רק כותבים.</p>
+      <div class="cta-row">
+        <a href="#setup" class="btn dark">להתחיל בהתקנה</a>
+        <a href="#prompts" class="btn">להעתיק פרומפטים</a>
+      </div>
+      <div class="tiles" id="heroTiles"></div>
+      <ul class="stats">
+        <li><b data-count="6">0</b><span>סקילים להורדה</span></li>
+        <li><b data-count="1">0</b><span>שורה לכתוב</span></li>
+        <li><b data-count="10" data-suffix=" ש׳">0</b><span>קליפ אנכי בלופ</span></li>
+        <li><b data-count="0">0</b><span>שורות קוד שאתם כותבים</span></li>
+      </ul>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-in" id="marquee"></div></div>
+
+    <section class="wrap two">
+      <div class="card"><h3>מה צריך</h3><p>חשבון Claude עם הרצת קוד (Code execution) פעילה. סקילים עובדים בכל תוכנית, גם בחינמית.</p></div>
+      <div class="card"><h3>לקרוא לסקיל בשם</h3><p>מתחילים ב-<code dir="ltr">Use my map-route skill:</code> כדי ש-Claude יבחר בו.</p></div>
+    </section>
+
+    <section class="wrap" id="setup">
+      <span class="kicker">התקנה</span>
+      <h2>מוסיפים את ששת הסקילים</h2>
+      <p class="muted">הכי קל ממחשב.</p>
+      <ol class="steps">
+        <li><div><b>מורידים את כל ששת הסקילים</b> ומשאירים אותם ב-ZIP (לא לפתוח).
+          <div class="zips" id="zips"></div></div></li>
+        <li><div>פותחים <b dir="ltr">Settings</b> ← <b dir="ltr">Capabilities</b> ומפעילים <b dir="ltr">Code execution and file creation</b> (או <b dir="ltr">Create and edit files</b>).</div></li>
+        <li><div>נכנסים ל-<b dir="ltr">Customize</b> ← <b dir="ltr">Skills</b>, לוחצים <b>+</b> ובוחרים <b dir="ltr">Create skill</b>.</div></li>
+        <li><div>בוחרים <b dir="ltr">Upload a skill</b>, מעלים ZIP אחד — וחוזרים על זה לכל השישה.</div></li>
+        <li><div>פותחים צ׳אט חדש ומבקשים סקיל בשם שלו.</div></li>
+      </ol>
+      <p class="note"><b>איך יודעים שעבד?</b> Claude עונה באנימציה בלופ שמתנגנת בתוך הצ׳אט. אנימציות ארוכות גומרות את מכסת השימוש מהר יותר.</p>
+    </section>
+
+    <section class="wrap" id="prompts">
+      <span class="kicker">מוכן להדבקה</span>
+      <h2>הפרומפטים</h2>
+      <p class="muted">מחליפים את מה שבסוגריים ברעיון שלכם.</p>
+      <div class="prompts" id="promptList"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <div><b data-brand></b> · <span data-author></span></div>
+    <p class="muted small">Claude והסקילים הם של Anthropic, לא שלנו. אין קשר ל-Anthropic. הסקיל zack-d-films בהשראת הסגנון של Zack D. Films, לא נוצר על ידם ואין קשר אליהם.
+      <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude" target="_blank" rel="noopener">עמוד העזרה של Anthropic על סקילים</a></p>
+  </footer>
+
+  <!-- Шлюз: сначала почта -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <form class="gate-card" id="gateForm" novalidate>
+      <span class="pill">מדריך חינמי: SKILLDROP</span>
+      <h2 id="gateTitle">המדריך מוכן.<br>לאן לשלוח אותו?</h2>
+      <div class="gate-guide">
+        <div class="gate-thumb" id="gateThumb"></div>
+        <div><b>כותבים שורה אחת ו-Claude מכין אנימציה</b><div class="muted small">5 שלבים · 6 פרומפטים · 6 סקילים</div></div>
+      </div>
+      <p class="small">משאירים מייל — והמדריך נפתח כאן מיד. עותק מגיע גם למייל.</p>
+      <label class="sr" for="email">כתובת מייל</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="your@email.com" required>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" id="consent" checked> אשמח לקבל גם טיפים במייל פעם בשבוע. אפשר להסיר בכל רגע.</label>
+      <button class="btn dark wide" type="submit" id="gateBtn">לקבל את המדריך ↖</button>
+      <p class="err" id="gateErr" role="alert"></p>
+      <p class="muted small"><a id="privacyLink" href="#">מדיניות פרטיות</a></p>
+      <div class="by"><img src="../img/author.webp" alt="" width="44" height="44"><div>מאת <b data-author></b></div></div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="skilldrop.js"></script>
+</body>
+</html>

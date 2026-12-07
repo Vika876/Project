@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>SKILLDROP reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../docs/skilldrop/skilldrop.css">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  body { font-family: Heebo, sans-serif; }
+  .scene { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; padding: 150px 80px; text-align: center; }
+  .scene.on { display: flex; }
+  .big { font: 900 118px/1.05 Rubik, sans-serif; margin: 0; }
+  .big mark { background: linear-gradient(transparent 55%, #d8f54a 55%); color: inherit; padding: 0 10px; }
+  .sub { font: 700 50px Heebo; color: #6b6b70; margin-top: 40px; }
+  .tag { font: 800 62px ui-monospace, Menlo, monospace; direction: ltr; background: #d8f54a; padding: 10px 30px; border-radius: 26px; }
+  .count { font: 900 44px Rubik; color: #6b6b70; margin-bottom: 26px; }
+  .chat { margin-top: 56px; width: 100%; background: #f4f4f5; border-radius: 44px; padding: 40px 44px; font: 700 50px/1.4 Heebo; text-align: right; min-height: 230px; }
+  .chat .who { font: 700 30px Heebo; color: #6b6b70; margin-bottom: 10px; }
+  .caret { display: inline-block; width: 5px; height: 54px; background: #0a0a0a; vertical-align: middle; margin-inline-start: 4px; }
+  .stage { margin-top: 56px; width: 760px; background: #fff; border: 4px solid #0a0a0a; border-radius: 56px; padding: 40px; box-shadow: 0 40px 80px -40px rgba(0,0,0,.45); }
+  .fact { margin-top: 40px; font: 800 48px Heebo; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; width: 100%; margin-top: 60px; }
+  .grid div { background: #f4f4f5; border-radius: 34px; padding: 22px; }
+  .cta { margin-top: 70px; background: #0a0a0a; color: #fff; border-radius: 44px; padding: 44px; font: 800 58px/1.3 Heebo; }
+  .cta b { color: #d8f54a; font-family: Rubik; letter-spacing: .02em; }
+  .brand { position: absolute; bottom: 70px; left: 0; right: 0; text-align: center; font: 700 34px Heebo; color: #6b6b70; }
+</style>
+</head>
+<body>
+<div class="scene" id="s-hook">
+  <div style="height:260px"></div>
+  <h1 class="big">כותבים<br><mark>שורה אחת</mark></h1>
+  <h1 class="big" id="hook2" style="margin-top:30px">ו-Claude מכין<br>אנימציה</h1>
+  <div class="sub">6 סקילים · 0 קוד</div>
+</div>
+<div id="skills"></div>
+<div class="scene" id="s-end">
+  <h1 class="big" style="font-size:96px">6 שאלות הוקלדו.<br><mark>6 אנימציות.</mark></h1>
+  <div class="grid" id="endGrid"></div>
+  <div class="cta">כתבו <b>SKILLDROP</b> בתגובות<br>ואשלח לכם את כל 6 הסקילים</div>
+</div>
+<div class="brand">רילס חכם</div>
+
+<script type="module">
+import { SKILLS } from '../../docs/skilldrop/config.js';
+import { TILES } from '../../docs/skilldrop/tiles.js';
+
+const FACTS = {
+  'zack-d-films': 'קרצייה צריכה בדרך כלל יותר מ-24 שעות',
+  'minimal-graphics': '8 שעות בלילה = 26 שנים בשינה',
+  'stick-figure': 'העצבים מצרים את כלי הדם — אולי בשביל אחיזה',
+  breakdown: 'תאי ליתיום, לוח טעינה, מעטפת',
+  'map-route': 'מסלול הליכה על מפה תלת־ממדית',
+  graph: 'המספרים שלכם — כגרף',
+};
+const SHORT = s => s.prompt.slice(s.prompt.indexOf('[') + 1, s.prompt.lastIndexOf(']')).split(' או ')[0];
+
+document.getElementById('skills').innerHTML = SKILLS.map((s, i) => `
+  <div class="scene" id="s-${i}">
+    <div class="count">${i + 1}/6</div>
+    <div class="tag">/${s.id}</div>
+    <div class="chat"><div class="who">אתם</div><span class="typed"></span><span class="caret"></span></div>
+    <div class="stage">${TILES[s.id]}</div>
+    <div class="fact">${FACTS[s.id]}</div>
+  </div>`).join('');
+document.getElementById('endGrid').innerHTML = SKILLS.map(s => `<div>${TILES[s.id]}</div>`).join('');
+
+// Таймлайн (секунды)
+const HOOK = 2.6, SEG = 3.2, END = 3.6;
+window.DURATION = HOOK + SEG * SKILLS.length + END;
+
+window.setTime = (t) => {
+  document.querySelectorAll('.scene').forEach(el => el.classList.remove('on'));
+  let local = t, id;
+  if (t < HOOK) { id = 's-hook'; document.getElementById('hook2').style.opacity = t > 0.9 ? 1 : 0; }
+  else if (t < HOOK + SEG * SKILLS.length) {
+    const i = Math.floor((t - HOOK) / SEG); local = t - HOOK - i * SEG; id = 's-' + i;
+    const sc = document.getElementById(id), text = SHORT(SKILLS[i]);
+    const n = Math.min(text.length, Math.floor(local / 0.9 * text.length));
+    sc.querySelector('.typed').textContent = text.slice(0, n);
+    sc.querySelector('.caret').style.opacity = n < text.length || Math.floor(local * 3) % 2 ? 1 : 0;
+    const shown = local > 1.0;
+    sc.querySelector('.stage').style.opacity = shown ? Math.min(1, (local - 1.0) / 0.25) : 0;
+    sc.querySelector('.stage').style.transform = `scale(${shown ? 0.9 + 0.1 * Math.min(1, (local - 1.0) / 0.25) : 0.9})`;
+    sc.querySelector('.fact').style.opacity = local > 1.6 ? 1 : 0;
+    local -= 1.0;
+  } else { id = 's-end'; local = t - HOOK - SEG * SKILLS.length; }
+  document.getElementById(id).classList.add('on');
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = Math.max(0, local) * 1000; });
+};
+window.ready = document.fonts.ready.then(() => true);
+window.setTime(0);
+</script>
+</body>
+</html>
