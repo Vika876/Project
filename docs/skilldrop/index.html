@@ -73,25 +73,24 @@
       <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude" target="_blank" rel="noopener">עמוד העזרה של Anthropic על סקילים</a></p>
   </footer>
 
-  <!-- Шлюз: сначала почта -->
+  <!-- Шлюз: доступ только по ссылке из директа (ManyChat проверяет подписку) -->
   <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <form class="gate-card" id="gateForm" novalidate>
+    <div class="gate-card">
       <span class="pill">מדריך חינמי: SKILLDROP</span>
-      <h2 id="gateTitle">המדריך מוכן.<br>לאן לשלוח אותו?</h2>
+      <h2 id="gateTitle">המדריך מחכה לכם.<br>שני צעדים וזה שלכם</h2>
       <div class="gate-guide">
         <div class="gate-thumb" id="gateThumb"></div>
         <div><b>כותבים שורה אחת ו-Claude מכין אנימציה</b><div class="muted small">5 שלבים · 6 פרומפטים · 6 סקילים</div></div>
       </div>
-      <p class="small">משאירים מייל — והמדריך נפתח כאן מיד. עותק מגיע גם למייל.</p>
-      <label class="sr" for="email">כתובת מייל</label>
-      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="your@email.com" required>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="consent"><input type="checkbox" id="consent" checked> אשמח לקבל גם טיפים במייל פעם בשבוע. אפשר להסיר בכל רגע.</label>
-      <button class="btn dark wide" type="submit" id="gateBtn">לקבל את המדריך ↖</button>
-      <p class="err" id="gateErr" role="alert"></p>
-      <p class="muted small"><a id="privacyLink" href="#">מדיניות פרטיות</a></p>
+      <ol class="gate-steps">
+        <li><b>עוקבים</b> אחרי <a class="ig" data-ig-link target="_blank" rel="noopener" dir="ltr">@<span data-ig></span></a></li>
+        <li><b>שולחים</b> לי בדיירקט את המילה <b dir="ltr" data-kw></b></li>
+      </ol>
+      <a class="btn dark wide" data-ig-link target="_blank" rel="noopener">1. לעקוב באינסטגרם</a>
+      <a class="btn wide" id="dmBtn" target="_blank" rel="noopener" style="margin-top:10px">2. לשלוח <span data-kw></span> בדיירקט</a>
+      <p class="small muted">אחרי שנבדוק שאתם עוקבים, הקישור לעמוד יגיע אליכם בהודעה פרטית תוך דקה.</p>
       <div class="by"><img src="../img/author.webp" alt="" width="44" height="44"><div>מאת <b data-author></b></div></div>
-    </form>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>

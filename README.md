@@ -129,16 +129,15 @@ docker run -d -p 3000:3000 -v reels-mehonit-data:/data --env-file .env reels-meh
 
 ## SKILLDROP — мини-сайт с гайдом и скилами (`docs/skilldrop/`)
 
-Лендинг на иврите: посетитель оставляет почту → гайд открывается на странице, копия уходит на почту.
+Лендинг на иврите. Доступ — только подписчикам Instagram: ManyChat проверяет подписку
+и шлёт в директ ссылку `…/skilldrop/?k=КОД`. Без кода — окно «подпишись и напиши SKILLDROP».
+Код хранится в `config.js` только как SHA-256. Работает на https (GitHub Pages).
 
 | Файл | Что делает |
 |---|---|
-| `docs/skilldrop/config.js` | Бренд, автор, `emailEndpoint`, список 6 скилов и промты |
+| `docs/skilldrop/config.js` | Бренд, ник Instagram, хэш кода доступа, 6 скилов и промты |
+| `docs/skilldrop/MANYCHAT.md` | Настройка ManyChat: проверка подписки → ссылка |
 | `docs/skilldrop/skills/*.zip` | ZIP-файлы скилов для скачивания |
-| `docs/skilldrop/google-apps-script.gs` | Сбор почты в Google Таблицу + письмо с гайдом (инструкция внутри) |
 | `promo/skilldrop/reel.html` | Исходник промо-рила (анимация по таймлайну) |
 | `promo/skilldrop/skilldrop-reel.mp4` | Готовый рил 1080×1920, без звука (звук добавить в Instagram) |
 | `promo/skilldrop/caption.txt` | Подпись к рилу |
-
-Без `emailEndpoint` почта никуда не уходит, доступ открывается сразу (режим проверки).
-Ссылка из письма `…/skilldrop/?access=1` открывает гайд без формы.

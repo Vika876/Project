@@ -2,14 +2,14 @@
 export const DROP = {
   brand: 'רילס חכם',
   author: 'ויקטוריה פרידמן',
-  instagram: '', // например 'https://www.instagram.com/your_account/'
+  // Ник в Instagram без @. На него подписываются, ему пишут SKILLDROP.
+  instagram: 'YOUR_INSTAGRAM',
+  keyword: 'SKILLDROP',
 
-  // Куда отправлять почту. URL веб-приложения Google Apps Script (см. google-apps-script.gs).
-  // Пусто — почта не отправляется, доступ открывается сразу (удобно для проверки).
-  emailEndpoint: '',
-
-  // Ссылка на политику конфиденциальности
-  privacyUrl: '../privacy.html',
+  // Доступ: сайт открывается по ссылке ...?k=КОД, которую ManyChat шлёт в директ
+  // только подписчикам. Здесь хранится не сам код, а его SHA-256 (код в исходнике не виден).
+  // Новый код: node -e "console.log(require('crypto').createHash('sha256').update('НОВЫЙ_КОД').digest('hex'))"
+  accessHash: 'aa3123076e09696f1a7ab19b6600eb110f83f1e943fa3d5bbc6564c428f394a7',
 };
 
 // Шесть скилов. ZIP кладём в docs/skilldrop/skills/<id>.zip

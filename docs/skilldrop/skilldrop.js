@@ -2,11 +2,15 @@ import { DROP, SKILLS } from './config.js';
 import { TILES } from './tiles.js';
 
 const $ = (s) => document.querySelector(s);
-const KEY = 'skilldrop_email';
+const KEY = 'skilldrop_access';
 
 document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = DROP.brand));
 document.querySelectorAll('[data-author]').forEach((el) => (el.textContent = DROP.author));
-$('#privacyLink').href = DROP.privacyUrl;
+const igUrl = `https://www.instagram.com/${DROP.instagram}/`;
+document.querySelectorAll('[data-ig]').forEach((el) => (el.textContent = DROP.instagram));
+document.querySelectorAll('[data-kw]').forEach((el) => (el.textContent = DROP.keyword));
+document.querySelectorAll('[data-ig-link]').forEach((el) => (el.href = igUrl));
+$('#dmBtn').href = `https://ig.me/m/${DROP.instagram}`;
 
 // Плитки-анимации в hero и миниатюра в окне
 $('#heroTiles').innerHTML = SKILLS.map((s) => `<figure>${TILES[s.id] || ''}<figcaption dir="ltr">/${s.id}</figcaption></figure>`).join('');
@@ -64,51 +68,23 @@ function countUp() {
   });
 }
 
-// ===== Шлюз: почта → доступ =====
+// ===== Шлюз: доступ по ссылке ?k=КОД из директа =====
 function unlock() {
   document.body.classList.remove('locked');
   $('#gate').hidden = true;
   countUp();
 }
 
-const params = new URLSearchParams(location.search);
-if (localStorage.getItem(KEY) || params.has('access')) {
-  if (params.has('access')) localStorage.setItem(KEY, 'from-email');
-  unlock();
-} else {
-  setTimeout(() => $('#email').focus(), 300);
+async function sha256(t) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-$('#gateForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const email = form.email.value.trim();
-  const err = $('#gateErr');
-  err.textContent = '';
-  if (form.website.value) return; // бот
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'נראה שהמייל לא תקין. בדקו ונסו שוב.'; return; }
-
-  const btn = $('#gateBtn');
-  btn.disabled = true; btn.textContent = 'שולחים…';
-  if (DROP.emailEndpoint) {
-    const body = new URLSearchParams({
-      email,
-      consent: $('#consent').checked ? 'yes' : 'no',
-      page: location.origin + location.pathname,
-      ref: document.referrer || '',
-    });
-    try {
-      // no-cors: Apps Script не отдаёт CORS-заголовки, ответ не читаем
-      await fetch(DROP.emailEndpoint, { method: 'POST', mode: 'no-cors', body });
-    } catch {
-      btn.disabled = false; btn.textContent = 'לקבל את המדריך ↖';
-      err.textContent = 'משהו השתבש בשליחה. בדקו את החיבור ונסו שוב.';
-      return;
-    }
-  } else {
-    console.warn('SKILLDROP: emailEndpoint пустой в config.js — почта никуда не отправлена');
+(async () => {
+  const code = new URLSearchParams(location.search).get('k');
+  if (code && (await sha256(code.trim())) === DROP.accessHash) {
+    localStorage.setItem(KEY, DROP.accessHash);
+    history.replaceState(null, '', location.pathname + location.hash); // убрать код из адреса
   }
-  localStorage.setItem(KEY, email);
-  unlock();
-  toast('המדריך פתוח! עותק בדרך למייל שלכם');
-});
+  if (localStorage.getItem(KEY) === DROP.accessHash) unlock();
+})();

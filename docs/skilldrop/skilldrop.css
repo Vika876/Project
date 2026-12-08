@@ -82,11 +82,10 @@ section[id] { padding-top: 56px; }
 .gate-card h2 { font-size: 32px; }
 .gate-guide { display: flex; gap: 12px; align-items: center; text-align: right; background: var(--card); border-radius: 16px; padding: 10px; }
 .gate-thumb { width: 64px; flex: none; }
-.gate input[type=email] { width: 100%; font: 500 18px Heebo, sans-serif; padding: 14px; border: 2px solid var(--line); border-radius: 14px; margin: 6px 0 10px; text-align: left; }
-.gate input[type=email]:focus { outline: none; border-color: var(--ink); }
-.hp { position: absolute; left: -9999px; }
-.consent { display: flex; gap: 8px; align-items: flex-start; text-align: right; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-.err { color: #d4183d; min-height: 1em; margin: 8px 0 0; font-size: 14px; }
+.gate-steps { text-align: right; margin: 18px 0; padding-inline-start: 22px; font-size: 18px; }
+.gate-steps li { margin: 6px 0; }
+.gate .btn { text-align: center; }
+.ig { font-weight: 700; }
 .by { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; font-size: 14px; }
 .by img { border-radius: 50%; object-fit: cover; }
 
