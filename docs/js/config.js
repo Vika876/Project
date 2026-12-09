@@ -1,10 +1,10 @@
 // ===== Настройки сайта (меняются здесь, без сервера) =====
 export const SITE = {
   brand: 'רילס חכם',
-  // Цены в шекелях. До promoEndsAt действует promoPrice (и идёт таймер), потом — price.
-  price: 247,
-  promoPrice: 147,
-  promoEndsAt: '2026-12-08T23:59:59+02:00', // дата окончания акции (время Израиля); '' — без акции
+  // Цена в шекелях. Акцию включают так: promoPrice < price и promoEndsAt с датой окончания.
+  price: 147,
+  promoPrice: 0,
+  promoEndsAt: '', // без акции и таймера
   currency: '₪',
   // Ссылки на оплату Grow: по акции и по обычной цене (включится сама после акции)
   paymentLink: 'https://vikadub.gumroad.com/l/reels-hacham',
