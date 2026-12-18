@@ -130,6 +130,25 @@
         <div class="s-reels" id="reels"></div>
         <div class="s-empty" id="resEmpty">כאן יופיעו הרילסים המוכנים</div>
         <button class="s-dl" id="dlAll" hidden>⬇ להוריד את כל הרילסים (ZIP)</button>
+        <details class="s-pub" id="pubBox">
+          <summary>📸 פרסום ישיר לאינסטגרם</summary>
+          <div id="pubConnect">
+            <p class="s-pub-help">חיבור חד-פעמי דרך Zernio: נרשמים ב-zernio.com, יוצרים מפתח API (<b>API keys → Create</b>) ומדביקים כאן. המפתח נשמר רק בדפדפן שלכם.</p>
+            <input id="zKey" type="password" placeholder="sk_…" autocomplete="off" spellcheck="false" aria-label="מפתח API של Zernio">
+            <button class="s-act" id="zKeyGo">חיבור</button>
+          </div>
+          <div id="pubReady" hidden>
+            <label class="s-pub-l">חשבון Instagram<select id="pubAcct"></select></label>
+            <div class="s-pub-row"><button class="s-link" id="pubConn">➕ חיבור חשבון Instagram</button><button class="s-link" id="pubRefresh">↻ רענון</button><button class="s-link s-danger" id="pubOut">ניתוק</button></div>
+            <div class="s-pub-sched">
+              <label class="s-pub-l">התחלה<input type="datetime-local" id="pubStart"></label>
+              <label class="s-pub-l">רילס כל<select id="pubGap"><option value="3">3 שעות</option><option value="6" selected>6 שעות</option><option value="12">12 שעות</option><option value="24">יום</option></select></label>
+            </div>
+            <button class="s-act" id="pubAll">📸 תזמון כל הרילסים המוכנים</button>
+            <div class="s-pub-status" id="pubStatus" aria-live="polite"></div>
+            <p class="s-pub-help">רילס בודד אפשר לפרסם מיד: לחצו עליו ובחרו "פרסום עכשיו".</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>

@@ -5,6 +5,7 @@ import { copyablePrompt } from './prompts.js';
 import { SITE } from './config.js';
 import { checkSupport, inspectVideo, renderReel, runQueue } from './engine.js';
 import { crc32, makeZip } from './zipper.js';
+import * as pub from './publish.js';
 import { analyzeRegion } from './stylepick.js';
 
 window.__studioReady = true;
@@ -709,7 +710,7 @@ function mmss(sec) { sec = Math.floor(sec); return `${Math.floor(sec / 60)}:${St
 // ---------- готовые рилсы ----------
 function tileHtml(r) {
   if (r.status === 'done') {
-    return `<button class="s-reel" data-reel="${r.id}" style="background-image:url('${r.thumb || ''}')" aria-label="${esc(r.hook)}"><span>${esc(r.hook)}</span></button>`;
+    return `<button class="s-reel" data-reel="${r.id}" style="background-image:url('${r.thumb || ''}')" aria-label="${esc(r.hook)}"><span>${esc(r.hook)}</span>${r.pub ? `<i class="s-pubmark" title="${r.pub === 'ok' ? 'נשלח לאינסטגרם' : 'הפרסום נכשל'}">${r.pub === 'ok' ? '📸✓' : '⚠'}</i>` : ''}</button>`;
   }
   const cls = r.status === 'failed' ? 'fail' : r.status;
   const icon = r.status === 'failed' ? '⚠' : r.status === 'running' ? '⚙' : '·';
@@ -750,7 +751,16 @@ $('reels').addEventListener('click', (e) => {
         <button class="btn ghost" data-close>סגירה</button>
         <button class="btn ghost" id="pCopy">${r.caption ? '⧉ להעתיק כיתוב' : '⧉ להעתיק הוק'}</button>
         <button class="btn" id="pDl">⬇ להוריד mp4</button>
+        ${pub.getKey() ? '<button class="btn accent" id="pPub">📸 פרסום עכשיו</button>' : ''}
       </div></div>`);
+  const pb = m.querySelector('#pPub');
+  if (pb) pb.onclick = async () => {
+    const acct = $('pubAcct').value;
+    if (!acct) return toast('קודם בחרו חשבון Instagram בכרטיס "פרסום ישיר"', true);
+    pb.disabled = true; pb.textContent = 'מעלה…';
+    try { await publishOne(r, acct, null); toast('פורסם ✓ (ייתכן שייקח דקה להופיע)'); closeModal(); }
+    catch (err) { toast(err.message, true); pb.disabled = false; pb.textContent = '📸 פרסום עכשיו'; }
+  };
   m.querySelector('#pDl').onclick = () => { S.downloaded = true; updateSteps(); download(r.blob, `${slug(r.hook)}.mp4`); };
   m.querySelector('#pCopy').onclick = () => copy(r.caption || r.hook);
 });
@@ -774,6 +784,75 @@ $('clearRes').onclick = () => {
   S.lastRun = null;
   renderResults();
 };
+
+// ---------- פרסום ישיר לאינסטגרם (Zernio) ----------
+async function publishOne(r, accountId, when) {
+  try {
+    await pub.publishReel({ accountId, blob: r.blob, filename: `${slug(r.hook)}.mp4`, caption: r.caption || r.hook, when });
+    r.pub = 'ok';
+  } catch (err) { r.pub = 'fail'; throw err; } finally { renderItem(r); }
+}
+async function loadAccounts() {
+  const sel = $('pubAcct');
+  sel.innerHTML = '<option>טוען…</option>';
+  try {
+    const list = await pub.listInstagram();
+    sel.innerHTML = list.length ? list.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('') : '<option value="">אין חשבון מחובר — לחצו "חיבור חשבון"</option>';
+  } catch (err) {
+    sel.innerHTML = '<option value="">—</option>';
+    toast(err.message, true);
+    if (/המפתח/.test(err.message)) { pub.setKey(''); renderPub(); }
+  }
+}
+function renderPub() {
+  const has = Boolean(pub.getKey());
+  $('pubConnect').hidden = has;
+  $('pubReady').hidden = !has;
+  if (has && !$('pubStart').value) {
+    const d = new Date(Date.now() + 3600e3);
+    d.setMinutes(0, 0, 0);
+    $('pubStart').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+}
+$('zKeyGo').onclick = async () => {
+  const k = $('zKey').value.trim();
+  if (!k.startsWith('sk_')) return toast('המפתח מתחיל ב-sk_ — העתיקו אותו שוב מ-Zernio', true);
+  pub.setKey(k);
+  $('zKey').value = '';
+  renderPub();
+  await loadAccounts();
+  toast('מחובר ✓');
+};
+$('pubRefresh').onclick = loadAccounts;
+$('pubOut').onclick = () => { pub.setKey(''); renderPub(); toast('המפתח נמחק מהדפדפן'); };
+$('pubConn').onclick = async () => {
+  try {
+    const url = await pub.connectUrl();
+    window.open(url, '_blank', 'noopener');
+    toast('אחרי החיבור חזרו לכאן ולחצו "רענון"');
+  } catch (err) { toast(err.message, true); }
+};
+$('pubBox').addEventListener('toggle', () => { if ($('pubBox').open && pub.getKey() && !$('pubAcct').options.length) loadAccounts(); });
+$('pubAll').onclick = async () => {
+  const acct = $('pubAcct').value;
+  if (!acct) return toast('בחרו חשבון Instagram', true);
+  const list = S.results.filter((r) => r.status === 'done' && r.pub !== 'ok');
+  if (!list.length) return toast('אין רילסים חדשים לפרסום');
+  const start = new Date($('pubStart').value);
+  if (isNaN(start) || start < new Date(Date.now() - 60000)) return toast('בחרו שעת התחלה עתידית', true);
+  const gap = Number($('pubGap').value) * 3600e3;
+  $('pubAll').disabled = true;
+  let ok = 0;
+  for (const [i, r] of list.entries()) {
+    $('pubStatus').textContent = `מעלה ${i + 1} / ${list.length}… (אל תסגרו את הדף)`;
+    try { await publishOne(r, acct, new Date(start.getTime() + i * gap)); ok++; }
+    catch (err) { toast(`${err.message}`, true); break; }
+  }
+  $('pubStatus').textContent = ok === list.length ? `✓ ${nReels(ok)} מתוזמנים באינסטגרם` : `תוזמנו ${ok} מתוך ${list.length}`;
+  $('pubAll').disabled = false;
+};
+renderPub();
+if (pub.getKey()) loadAccounts();
 window.addEventListener('beforeunload', (e) => {
   if (S.running || S.results.some((r) => r.status === 'done')) { e.preventDefault(); e.returnValue = ''; }
 });
