@@ -11,9 +11,16 @@ export const SITE = {
   paymentLinkAfterPromo: '',
   // Куда писать клиентам (WhatsApp / Telegram / e-mail), необязательно
   supportContact: 'mailto:vikijob8@gmail.com',
-  // Защита студии: вход только по ключу лицензии Gumroad (в товаре включить «Generate a unique license key per sale»)
-  licenseGate: false, // ВРЕМЕННО выключено: включить после галочки «Generate a unique license key per sale» в Gumroad
-  gumroadProductId: 'YpLaCBsYLO82lShmn7w2dw==',
+  // Оплата через Grow + Make: адрес вебхука «checkout» (создаёт ссылку на оплату Grow).
+  // Пока пусто — кнопка «купить» ведёт на paymentLink выше.
+  checkoutUrl: '',
+  // Адрес вебхука «verify» в Make: проверяет ключ покупателя. Заполнить, затем включить licenseGate.
+  verifyUrl: '',
+  // Защита студии: вход только по личному ключу. ВКЛЮЧАТЬ только когда заполнен verifyUrl
+  // (или в Gumroad включена галочка «Generate a unique license key per sale»).
+  licenseGate: false,
+  gumroadProductId: 'YpLaCBsYLO82lShmn7w2dw==', // старый вариант проверки, если verifyUrl пуст
+  recheckDays: 3, // как часто перепроверять ключ (после возврата денег доступ закроется)
   maxDevices: 3, // на скольких устройствах/браузерах можно активировать один ключ
   author: 'ויקטוריה פרידמן · vikijob8@gmail.com',
   // Сколько дней «хранить» — в версии без сервера ролики живут в браузере до перезагрузки страницы
@@ -26,6 +33,6 @@ export function currentPrice() {
     current: promo ? SITE.promoPrice : SITE.price,
     old: promo ? SITE.price : 0,
     promoEndsAt: promo ? SITE.promoEndsAt : '',
-    link: !promo && SITE.paymentLinkAfterPromo ? SITE.paymentLinkAfterPromo : SITE.paymentLink,
+    link: SITE.checkoutUrl ? 'checkout.html' : !promo && SITE.paymentLinkAfterPromo ? SITE.paymentLinkAfterPromo : SITE.paymentLink,
   };
 }

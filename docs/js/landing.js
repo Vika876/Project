@@ -25,7 +25,8 @@ import { SITE, currentPrice } from './config.js';
   const pr = currentPrice();
   const c = { brand: { name: SITE.brand, author: SITE.author, supportContact: SITE.supportContact }, price: { ...pr, currency: SITE.currency } };
   const buy = document.getElementById('buyBtn');
-  if (pr.link) buy.href = pr.link; else buy.removeAttribute('target');
+  if (pr.link) buy.href = pr.link;
+  if (!pr.link || SITE.checkoutUrl) buy.removeAttribute('target');
 
     const brand = c.brand.name;
     document.querySelectorAll('[data-brand]').forEach((el) => (el.textContent = brand));

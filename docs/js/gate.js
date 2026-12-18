@@ -1,5 +1,5 @@
-// ===== Вход в студию по ключу лицензии Gumroad =====
-// Проверяет ключ через Gumroad API: ключ существует, покупка не возвращена/не оспорена,
+// ===== Вход в студию по личному ключу =====
+// Ключ проверяет вебхук в Make (SITE.verifyUrl) или, если его нет, Gumroad API. Проверка: ключ существует, покупка не возвращена/не оспорена,
 // ключ активирован не больше чем на SITE.maxDevices устройствах.
 // Раз в сутки ключ перепроверяется — после возврата денег доступ закрывается.
 // Если Gumroad недоступен (сеть/блокировка запроса), клиента не запираем: ключ помечается
@@ -8,6 +8,8 @@ import { SITE } from './config.js';
 
 const STORE = 'rh_license';
 const DAY = 864e5;
+const RECHECK = (SITE.recheckDays || 1) * DAY;
+const DEV = 'rh_device';
 const GRACE = 7 * DAY; // нет интернета — пускаем, если последняя успешная проверка была не раньше 7 дней назад
 const API = 'https://api.gumroad.com/v2/licenses/verify';
 
@@ -16,13 +18,33 @@ const write = (v) => { try { v ? localStorage.setItem(STORE, JSON.stringify(v)) 
 const supportMail = (SITE.supportContact || '').replace(/^mailto:/, '');
 
 const MSG = {
-  invalid: 'המפתח לא נמצא. העתיקו אותו במלואו מהמייל של Gumroad ונסו שוב.',
+  invalid: 'המפתח לא נמצא. העתיקו אותו במלואו מהמייל שקיבלתם אחרי הרכישה ונסו שוב.',
   refunded: 'הרכישה הזו בוטלה או הוחזרה, ולכן הגישה לסטודיו סגורה.',
   devices: `המפתח הזה כבר הופעל ב-${SITE.maxDevices} מכשירים. צריכים עוד מכשיר? כתבו ל-${supportMail}`,
   network: 'לא הצלחנו לבדוק את המפתח. בדקו את החיבור לאינטרנט ונסו שוב.',
 };
 
+function deviceId() {
+  try {
+    let d = localStorage.getItem(DEV);
+    if (!d) { d = (crypto.randomUUID?.() || String(Math.random()).slice(2)); localStorage.setItem(DEV, d); }
+    return d;
+  } catch { return ''; }
+}
+
+// Make: простой POST формой (без preflight). Ответ: {ok, reason, uses, email}; reason: invalid | refunded
+async function verifyMake(key, increment) {
+  const body = new URLSearchParams({ key, increment: increment ? '1' : '0', device: deviceId() });
+  const res = await fetch(SITE.verifyUrl, { method: 'POST', body });
+  if (res.status >= 500 || res.status === 429) return { ok: false, why: 'network' };
+  const d = await res.json().catch(() => null);
+  if (!d) return { ok: false, why: 'network' };
+  if (d.ok === true || d.ok === 'true') return { ok: true, uses: Number(d.uses) || 0, email: d.email || '' };
+  return { ok: false, why: d.reason === 'refunded' ? 'refunded' : 'invalid' };
+}
+
 async function verify(key, increment) {
+  if (SITE.verifyUrl) return verifyMake(key, increment);
   const body = new URLSearchParams({ product_id: SITE.gumroadProductId, license_key: key, increment_uses_count: increment ? 'true' : 'false' });
   const res = await fetch(API, { method: 'POST', body });
   const d = await res.json().catch(() => ({}));
@@ -48,17 +70,18 @@ function lock(message = '') {
     g.innerHTML = `<form class="rh-card" novalidate>
       <div class="rh-logo">▶</div>
       <h1>כניסה לסטודיו</h1>
-      <p>הדביקו את מפתח הרישיון שקיבלתם במייל מ-Gumroad אחרי הרכישה.</p>
+      <p>הדביקו את מפתח הגישה שקיבלתם במייל אחרי הרכישה.</p>
       <input id="rhKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="הדביקו כאן את המפתח">
       <button type="submit" id="rhGo">כניסה ▶</button>
       <div class="rh-err" id="rhErr" role="alert"></div>
-      <small>איפה המפתח? במייל הקבלה מ-Gumroad, או ב-<a href="https://gumroad.com/library" target="_blank" rel="noopener">gumroad.com/library</a>.</small>
+      <small>איפה המפתח? במייל שנשלח אליכם מיד אחרי התשלום (בדקו גם בספאם).</small>
       <small>עוד לא רכשתם? <a href="index.html#price">לרכישה</a> · עזרה: <a href="mailto:${supportMail}">${supportMail}</a></small>
     </form>`;
     document.body.prepend(g);
     const key = new URLSearchParams(location.search).get('key');
-    if (key) g.querySelector('#rhKey').value = key;
     g.querySelector('form').addEventListener('submit', activate);
+    // קישור מהמייל כולל את המפתח — נכנסים אוטומטית
+    if (key) { g.querySelector('#rhKey').value = key; setTimeout(() => g.querySelector('form').requestSubmit(), 0); }
   }
   g.querySelector('#rhErr').textContent = message;
 }
@@ -90,10 +113,10 @@ async function activate(e) {
 }
 
 async function boot() {
-  if (!SITE.licenseGate || !SITE.gumroadProductId) return unlock();
+  if (!SITE.licenseGate || !(SITE.verifyUrl || SITE.gumroadProductId)) return unlock();
   const lic = read();
   if (!lic?.key) return lock();
-  if (!lic.pending && Date.now() - (lic.checkedAt || 0) < DAY) return unlock(lic);
+  if (!lic.pending && Date.now() - (lic.checkedAt || 0) < RECHECK) return unlock(lic);
   try {
     const r = await verify(lic.key, Boolean(lic.pending));
     if (!r.ok && r.why !== 'network') { write(null); return lock(MSG[r.why]); }

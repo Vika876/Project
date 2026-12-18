@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>רכישה — רילס חכם</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    body { background: var(--bg); }
+    main { max-width: 520px; margin: 0 auto; padding: 32px 16px 70px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 900 24px 'Rubik', var(--font-head); color: var(--text); text-decoration: none; }
+    .brand b { color: var(--accent-ink); }
+    .brand i { font-style: normal; width: 38px; height: 38px; border-radius: 12px; background: var(--lime); color: #0a0a0a; display: grid; place-items: center; font-size: 15px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 26px 22px; margin-top: 22px; box-shadow: var(--shadow); }
+    h1 { font: 900 28px/1.2 'Rubik', var(--font-head); margin: 0 0 6px; color: var(--text); }
+    .sub { color: var(--muted); margin: 0 0 20px; }
+    .price { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+    .price b { font: 900 40px 'Rubik', var(--font-head); color: var(--text); }
+    .price span { color: var(--muted); font-size: 14px; }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 5px; font-weight: 700; font-size: 14px; color: var(--text); }
+    input[type=text], input[type=tel], input[type=email] { font: 500 17px var(--font-body); padding: 13px 14px; border-radius: 12px; border: 1.5px solid #d4d4d8; background: #fff; width: 100%; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #0a0a0a; box-shadow: 0 0 0 3px var(--lime); }
+    .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: 13.5px; color: var(--muted); }
+    .chk input { margin-top: 3px; width: 18px; height: 18px; accent-color: #0a0a0a; flex: none; }
+    .chk a { color: var(--text); }
+    .go { font: 800 18px var(--font-body); padding: 16px; border: 0; border-radius: 14px; background: var(--lime); color: #0a0a0a; cursor: pointer; box-shadow: 0 4px 0 #8ea616; }
+    .go:disabled { opacity: .6; cursor: wait; }
+    .err { color: #b91c1c; font-weight: 700; font-size: 14px; min-height: 18px; }
+    .fine { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; }
+    .list { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; }
+    .list li::before { content: '✓ '; color: #0a0a0a; font-weight: 800; background: var(--lime); border-radius: 50%; padding: 0 5px; margin-inline-end: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="brand" href="index.html"><i>▶</i> רילס <b>חכם</b></a>
+  <div class="card">
+    <h1>כמעט שם 🎉</h1>
+    <p class="sub">ממלאים 3 פרטים ועוברים לתשלום מאובטח.</p>
+    <div class="price"><b id="price">147 ₪</b><span>תשלום חד-פעמי, בלי מנוי</span></div>
+    <ul class="list">
+      <li>גישה אישית לסטודיו — מחשב וטלפון</li>
+      <li>הקישור ומפתח הגישה נשלחים למייל מיד אחרי התשלום</li>
+      <li>החזר כספי תוך 14 יום</li>
+    </ul>
+    <form id="f" novalidate>
+      <label>שם מלא<input type="text" id="fullName" autocomplete="name" placeholder="שם פרטי ושם משפחה" required></label>
+      <label>טלפון נייד<input type="tel" id="phone" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" required></label>
+      <label>אימייל (לשם נשלח המפתח)<input type="email" id="email" autocomplete="email" inputmode="email" dir="ltr" placeholder="name@example.com" required></label>
+      <label class="chk"><input type="checkbox" id="terms"><span>קראתי ואני מסכים/ה ל<a href="terms.html" target="_blank" rel="noopener">תנאי השימוש</a> ול<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" id="go" type="submit">מעבר לתשלום ▶</button>
+    </form>
+    <div class="fine" id="fine">שאלות לפני הרכישה? <a id="mail" href="#">כתבו לנו</a></div>
+  </div>
+</main>
+<script type="module">
+  import { SITE, currentPrice } from './js/config.js';
+  const $ = (id) => document.getElementById(id);
+  $('price').textContent = `${currentPrice().current} ${SITE.currency}`;
+  if (SITE.supportContact) $('mail').href = SITE.supportContact; else $('fine').hidden = true;
+  const params = new URLSearchParams(location.search);
+  if (params.get('canceled')) $('err').textContent = 'התשלום לא הושלם. אפשר לנסות שוב.';
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('fullName').value.trim().replace(/\s+/g, ' ');
+    const phone = $('phone').value.replace(/[\s-]/g, '');
+    const email = $('email').value.trim();
+    const parts = name.split(' ');
+    if (parts.length < 2 || parts.some((p) => p.length < 2)) return ($('err').textContent = 'נא להזין שם פרטי ושם משפחה (לפחות 2 אותיות בכל אחד).');
+    if (!/^05\d{8}$/.test(phone)) return ($('err').textContent = 'נא להזין מספר נייד ישראלי תקין, למשל 0501234567.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return ($('err').textContent = 'נא להזין כתובת אימייל תקינה.');
+    if (!$('terms').checked) return ($('err').textContent = 'יש לאשר את תנאי השימוש.');
+    if (!SITE.checkoutUrl) return ($('err').textContent = 'התשלום עדיין לא מוגדר. נסו שוב מאוחר יותר.');
+    $('err').textContent = '';
+    $('go').disabled = true;
+    $('go').textContent = 'יוצרים עמוד תשלום…';
+    try {
+      const res = await fetch(SITE.checkoutUrl, { method: 'POST', body: new URLSearchParams({ fullName: name, phone, email }) });
+      const d = await res.json();
+      if (!d || !d.url || !/^https:\/\//.test(d.url)) throw new Error('bad');
+      location.href = d.url;
+    } catch {
+      $('err').textContent = 'לא הצלחנו ליצור עמוד תשלום. נסו שוב בעוד רגע, או כתבו לנו.';
+      $('go').disabled = false;
+      $('go').textContent = 'מעבר לתשלום ▶';
+    }
+  });
+</script>
+</body>
+</html>
