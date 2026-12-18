@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>השיטה — רילס חכם</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    body { background: var(--bg); }
+    main { max-width: 820px; margin: 0 auto; padding: 28px 16px 80px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 900 24px 'Rubik', var(--font-head); color: var(--text); text-decoration: none; }
+    .brand b { color: var(--accent-ink); }
+    .brand i { font-style: normal; width: 38px; height: 38px; border-radius: 12px; background: var(--lime); color: #0a0a0a; display: grid; place-items: center; font-size: 15px; }
+    .hero { background: #0a0a0a; color: #fff; border-radius: 28px; padding: 30px 24px; margin: 22px 0 10px; }
+    .hero h1 { font: 900 clamp(32px, 7vw, 50px)/1.08 'Rubik', var(--font-head); color: #fff; }
+    .hero h1 b { color: var(--lime); }
+    .hero p { color: #d4d4d8; font-size: 18px; margin: 12px 0 0; max-width: 36em; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
+    .flow span { background: #1f1f1f; border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+    .flow span.w { background: var(--lime); color: #0a0a0a; }
+    .flow em { font-style: normal; color: var(--lime); font-weight: 800; }
+    .prog { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 12px 0; display: flex; align-items: center; gap: 12px; }
+    .bar { flex: 1; height: 12px; border-radius: 99px; background: var(--card); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--lime); border-radius: 99px; transition: width .3s; }
+    .prog b { font: 800 16px var(--font-head); min-width: 3.5em; text-align: left; }
+    h2 { font: 800 26px/1.15 var(--font-head); color: var(--text); margin: 34px 0 12px; }
+    .day { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin: 12px 0; box-shadow: var(--shadow); }
+    .day header { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .day .n { flex: none; width: 46px; height: 46px; border-radius: 14px; background: #0a0a0a; color: var(--lime); display: grid; place-items: center; font: 900 18px var(--font-head); }
+    .day h3 { font: 800 20px/1.2 var(--font-head); color: var(--text); }
+    .day small { display: block; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .day label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; font-size: 16px; line-height: 1.5; }
+    .day input { width: 24px; height: 24px; flex: none; margin-top: 1px; accent-color: #0a0a0a; }
+    .day input:checked + span { color: var(--muted); text-decoration: line-through; }
+    .tip { background: var(--accent); border-radius: 16px; padding: 12px 14px; margin-top: 10px; font-size: 15px; }
+    .warn { background: #fff7e6; border: 1px solid #f5d08a; border-radius: 16px; padding: 14px 16px; font-size: 15px; margin: 12px 0; }
+    .calc { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+    .tw { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+    th { text-align: right; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 4px; }
+    td { padding: 4px; }
+    td input { width: 100%; min-width: 0; font-size: 16px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    td input[type=number] { max-width: 90px; }
+    td.sc { font-weight: 800; text-align: center; }
+    tr.win td.sc { background: var(--lime); border-radius: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .row .btn { min-height: 44px; }
+    .types { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+    .types div { background: var(--card); border-radius: 18px; padding: 14px 16px; }
+    .types b { display: block; font-size: 17px; margin-bottom: 4px; }
+    .types q { display: block; color: var(--muted); quotes: none; font-size: 15px; }
+    .steps2 { display: grid; gap: 10px; }
+    .steps2 div { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 18px; padding: 14px; }
+    .steps2 i { flex: none; font-style: normal; width: 34px; height: 34px; border-radius: 10px; background: #0a0a0a; color: var(--lime); display: grid; place-items: center; font-weight: 800; }
+    .foot { text-align: center; color: var(--muted); margin-top: 34px; }
+    @media (max-width: 640px) {
+      table { min-width: 0; } thead { display: none; }
+      tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      tbody td { padding: 0; } tbody td:first-child, tbody td.sc { grid-column: 1 / -1; }
+      td input[type=number] { max-width: none; }
+      td.sc { text-align: start; padding: 6px 10px; } td.sc::before { content: 'ציון: '; font-weight: 600; color: var(--muted); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="brand" href="index.html"><i>▶</i> רילס <b>חכם</b></a>
+    <a class="btn accent" href="studio.html">▶ לסטודיו</a>
+  </div>
+
+  <section class="hero">
+    <h1>השיטה: שבוע אחד,<br><b>100 רילסים</b>, 10 מנצחים</h1>
+    <p>100 רילסים זה הרבה. השאלה היא מה עושים איתם. ככה אני עובדת, שלב אחרי שלב, וכאן אפשר לסמן מה כבר עשיתם.</p>
+    <div class="flow"><span>10 סרטונים</span><em>×</em><span>10 הוקים</span><em>=</em><span>100 רילסים לניסיון</span><em>←</em><span class="w">10 מנצחים לפיד</span></div>
+  </section>
+
+  <div class="prog" aria-live="polite"><div class="bar"><i id="bar"></i></div><b id="pct">0%</b></div>
+
+  <div class="warn"><b>לפני שמתחילים:</b> בדקו בחשבון שלכם כמה רילסים לניסיון אינסטגרם מאפשר להעלות. אם פחות מ-20 ביום, פרסו את השבוע על שבועיים. השיטה עובדת אותו דבר, רק לאט יותר.</div>
+
+  <div id="days"></div>
+
+  <h2>מחשבון המנצחים (יום 6)</h2>
+  <p class="muted">רושמים לכל רילס צפיות, שמירות, שיתופים ותגובות עם מילת הקוד. המחשבון מסמן את 10 המנצחים. לייקים לא נכנסים לחישוב: שמירה ושיתוף אומרים הרבה יותר על מה שאנשים באמת רצו.</p>
+  <div class="calc">
+    <div class="tw"><table>
+      <thead><tr><th>הוק</th><th>צפיות</th><th>שמירות</th><th>שיתופים</th><th>מילת קוד</th><th>ציון</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="row">
+      <button class="btn" id="addRow" type="button">+ שורה</button>
+      <button class="btn" id="add10" type="button">+ 10 שורות</button>
+      <button class="btn" id="copyWin" type="button">העתקת המנצחים</button>
+      <button class="btn" id="clearT" type="button">ניקוי הטבלה</button>
+    </div>
+    <p class="muted small">הציון: (שמירות + שיתופים × 2 + מילות קוד × 3) לכל 1,000 צפיות. רילס עם פחות מ-100 צפיות לא מקבל ציון, כי מוקדם לשפוט.</p>
+  </div>
+
+  <h2>6 סוגי הוקים לבדוק בשבוע הראשון</h2>
+  <p class="muted">שימו 1–2 מכל סוג, ככה תדעו איזה סגנון הקהל שלכם אוהב.</p>
+  <div class="types" id="types"></div>
+
+  <h2>מהצפיות ללקוחות</h2>
+  <p class="muted">רילס שתופס זרים מביא צפיות. כדי שיגיעו גם פניות, צריך דרך קלה להגיב.</p>
+  <div class="steps2" id="leads"></div>
+
+  <p class="foot">שאלות? כתבו לנו ונשמח לעזור.</p>
+</main>
+
+<script>
+{
+const DAYS=[
+ ['0','הכנה','20 דקות',['בוחרים כאב אחד של הקהל לשבוע הזה. אחד, לא חמישה.','10 סרטונים מהגלריה, 5–8 שניות כל אחד: קפה, דרך, מסך, תהליך, נוף.','10 הוקים: 4 מהנוסחאות, 3 מסוכן ה-AI, 3 בהשראת הוקים שראיתם ואהבתם.','מילת קוד אחת לשבוע, ומה שולחים בפרטי למי שכותב אותה.'],'הוק טוב מדבר על הכאב שבחרתם. אם הוק לא קשור לכאב, הוא לא נכנס השבוע.'],
+ ['1','יצירה והעלאה ראשונה','30 דקות',['בסטודיו: מעלים את 10 הסרטונים ו-10 ההוקים, לוחצים התחלה.','מורידים את ה-ZIP עם הרילסים והכיתובים.','מעלים 15–20 רילסים כ׳רילס לניסיון׳, מפוזרים לאורך היום.','בכל כיתוב: מילת הקוד של השבוע.'],'מוזיקה טרנדית מוסיפים כבר באינסטגרם, ברגע ההעלאה.'],
+ ['2–5','ממשיכים להעלות','15 דקות ביום',['עוד 15–20 רילסים לניסיון בכל יום.','בודקים מספרים פעם אחת ביום, בערב. לא כל שעה.','עונים לכל תגובה, במיוחד למי שכתב את מילת הקוד.'],'רילס שלא תפס זרים לא מזיק לכם: העוקבים לא רואים אותו בפיד.'],
+ ['6','בוחרים מנצחים','20 דקות',['ממלאים את מחשבון המנצחים למטה.','מסמנים 10 מנצחים לפי הציון, לא לפי התחושה.','רושמים לעצמכם: איזה סוג הוק ניצח? שאלה, מספר, וידוי, ׳טעות׳?'],'אם רוב המנצחים מאותו סוג, זה המסר הכי חשוב מהשבוע.'],
+ ['7','המנצחים יוצאים לעולם','30 דקות',['משתפים את 10 המנצחים לעוקבים (בפיד).','מעלים אותם גם לפינטרסט, עם כותרת במילים שאנשים מחפשים.','ההוקים המנצחים נשארים בספרייה לסיבוב הבא.'],'פין יכול להביא כניסות הרבה אחרי שהרילס נשכח באינסטגרם.'],
+ ['8+','סיבוב שני','כמו יום 0',['10 סרטונים חדשים × ההוקים המנצחים מהשבוע הקודם.','מוסיפים 3–5 הוקים חדשים לבדיקה.','חוזרים על השבוע. כל סיבוב, המנצחים חזקים יותר.'],'אחרי 3 סיבובים יש לכם ספרייה של הוקים שבדקתם על זרים, לא ניחוש.']];
+const TYPES=[['שאלה','אין לכם זמן לרילסים? תקשיבו'],['מספר','10 סרטונים מהגלריה, 100 רילסים'],['וידוי','הייתי בטוחה שאני יודעת איזה הוק ינצח. טעיתי.'],['טעות','הטעות שעלתה לי הכי הרבה השנה'],['סיפור של מישהו אחר','לחם עם פפיון אדום ו-6 מיליון צפיות'],['סוד','יש באינסטגרם כפתור שרוב העסקים לא לוחצים עליו']];
+const LEADS=[['רילס על כאב אחד','מראים שיש פתרון. את הפתרון המלא לא נותנים ברילס.'],['מילה בתגובות','׳כתבו הוקים ואשלח׳. מילה אחת, קלה לזכור, אותה מילה כל השבוע.'],['הודעה אוטומטית בפרטי','ManyChat או Zernio שולחים את המתנה מיד, גם כשאתם ישנים.'],['שיחה','בפרטי כבר אפשר לשאול שאלה אחת, להציע, להזמין לקבוצה.']];
+const K='rh-strategy-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+S.done=S.done||{};S.rows=S.rows||[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let total=0;
+$('days').innerHTML=DAYS.map(([n,t,time,items,tip],d)=>`<section class="day"><header><span class="n" dir="ltr">${n}</span><div><h3>יום <bdi dir="ltr">${n}</bdi>: ${esc(t)}</h3><small>${esc(time)}</small></div></header>${items.map((x,i)=>{total++;const id='c'+d+'_'+i;return `<label><input type="checkbox" id="${id}" ${S.done[id]?'checked':''}><span>${esc(x)}</span></label>`}).join('')}<div class="tip">${esc(tip)}</div></section>`).join('');
+const prog=()=>{const n=Object.values(S.done).filter(Boolean).length;const p=Math.round(n/total*100);$('bar').style.width=p+'%';$('pct').textContent=p+'%'};
+$('days').addEventListener('change',e=>{if(e.target.type==='checkbox'){S.done[e.target.id]=e.target.checked;save();prog()}});
+prog();
+$('types').innerHTML=TYPES.map(([a,b])=>`<div><b>${esc(a)}</b><q>${esc(b)}</q></div>`).join('');
+$('leads').innerHTML=LEADS.map(([a,b],i)=>`<div><i>${i+1}</i><span><b>${esc(a)}</b><br>${esc(b)}</span></div>`).join('');
+
+const LB=['','צפיות','שמירות','שיתופים','קוד'];
+const score=r=>{const v=+r[1]||0;if(v<100)return null;return ((+r[2]||0)+(+r[3]||0)*2+(+r[4]||0)*3)/v*1000};
+const draw=()=>{
+ const sc=S.rows.map(score);
+ const ranked=sc.map((s,i)=>[s,i]).filter(x=>x[0]!==null).sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1]);
+ $('rows').innerHTML=S.rows.map((r,i)=>`<tr class="${ranked.includes(i)?'win':''}"><td><input data-i="${i}" data-k="0" value="${esc(r[0]||'')}" placeholder="הוק ${i+1}" aria-label="הוק ${i+1}"></td>${[1,2,3,4].map(k=>`<td><input type="number" min="0" inputmode="numeric" data-i="${i}" data-k="${k}" value="${esc(r[k]??'')}" placeholder="${LB[k]}" aria-label="${LB[k]}"></td>`).join('')}<td class="sc">${sc[i]===null?'–':sc[i].toFixed(1)}</td></tr>`).join('');
+};
+const add=n=>{for(let i=0;i<n;i++)S.rows.push(['','','','','']);save();draw()};
+if(!S.rows.length)add(10);else draw();
+$('rows').addEventListener('change',e=>{const t=e.target;if(t.dataset.i===undefined)return;S.rows[+t.dataset.i][+t.dataset.k]=t.value;save();draw()});
+$('addRow').addEventListener('click',()=>add(1));
+$('add10').addEventListener('click',()=>add(10));
+$('clearT').addEventListener('click',()=>{S.rows=[];add(10)});
+$('copyWin').addEventListener('click',e=>{const b=e.currentTarget;const w=S.rows.map((r,i)=>[score(r),r[0]]).filter(x=>x[0]!==null&&x[1]).sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1]).join('\n');const o=b.textContent;const ok=()=>{b.textContent='הועתק ✓';setTimeout(()=>b.textContent=o,1500)};try{navigator.clipboard.writeText(w).then(ok,()=>{})}catch(_){}});
+}
+</script>
+</body>
+</html>
