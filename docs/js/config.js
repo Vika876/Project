@@ -13,12 +13,12 @@ export const SITE = {
   supportContact: 'mailto:vikijob8@gmail.com',
   // Оплата через Grow + Make: адрес вебхука «checkout» (создаёт ссылку на оплату Grow).
   // Пока пусто — кнопка «купить» ведёт на paymentLink выше.
-  checkoutUrl: '',
+  checkoutUrl: 'https://hook.eu2.make.com/zajuktt990mhctrt9vfc9alps0d49ocy',
   // Адрес вебхука «verify» в Make: проверяет ключ покупателя. Заполнить, затем включить licenseGate.
-  verifyUrl: '',
+  verifyUrl: 'https://hook.eu2.make.com/woqxtydp5zqefxyd363uf1i1hoze8clp',
   // Защита студии: вход только по личному ключу. ВКЛЮЧАТЬ только когда заполнен verifyUrl
   // (или в Gumroad включена галочка «Generate a unique license key per sale»).
-  licenseGate: false,
+  licenseGate: true,
   gumroadProductId: 'YpLaCBsYLO82lShmn7w2dw==', // старый вариант проверки, если verifyUrl пуст
   recheckDays: 3, // как часто перепроверять ключ (после возврата денег доступ закроется)
   maxDevices: 3, // на скольких устройствах/браузерах можно активировать один ключ

@@ -18,7 +18,7 @@ const write = (v) => { try { v ? localStorage.setItem(STORE, JSON.stringify(v)) 
 const supportMail = (SITE.supportContact || '').replace(/^mailto:/, '');
 
 const MSG = {
-  invalid: 'המפתח לא נמצא. העתיקו אותו במלואו מהמייל שקיבלתם אחרי הרכישה ונסו שוב.',
+  invalid: 'המפתח לא נמצא. העתיקו אותו במלואו מדף האישור שקיבלתם אחרי הרכישה ונסו שוב.',
   refunded: 'הרכישה הזו בוטלה או הוחזרה, ולכן הגישה לסטודיו סגורה.',
   devices: `המפתח הזה כבר הופעל ב-${SITE.maxDevices} מכשירים. צריכים עוד מכשיר? כתבו ל-${supportMail}`,
   network: 'לא הצלחנו לבדוק את המפתח. בדקו את החיבור לאינטרנט ונסו שוב.',
@@ -35,9 +35,16 @@ function deviceId() {
 // Make: простой POST формой (без preflight). Ответ: {ok, reason, uses, email}; reason: invalid | refunded
 async function verifyMake(key, increment) {
   const body = new URLSearchParams({ key, increment: increment ? '1' : '0', device: deviceId() });
-  const res = await fetch(SITE.verifyUrl, { method: 'POST', body });
-  if (res.status >= 500 || res.status === 429) return { ok: false, why: 'network' };
-  const d = await res.json().catch(() => null);
+  // Make иногда отвечает «Accepted» (не JSON) на самый первый запрос после паузы: пробуем ещё раз
+  let d = null;
+  for (let i = 0; i < 3 && !d; i++) {
+    try {
+      const res = await fetch(SITE.verifyUrl, { method: 'POST', body });
+      if (res.status >= 500 || res.status === 429) continue;
+      d = await res.json().catch(() => null);
+    } catch { /* сеть: повторим */ }
+    if (!d && i < 2) await new Promise((r) => setTimeout(r, 1500));
+  }
   if (!d) return { ok: false, why: 'network' };
   if (d.ok === true || d.ok === 'true') return { ok: true, uses: Number(d.uses) || 0, email: d.email || '' };
   return { ok: false, why: d.reason === 'refunded' ? 'refunded' : 'invalid' };
@@ -70,17 +77,17 @@ function lock(message = '') {
     g.innerHTML = `<form class="rh-card" novalidate>
       <div class="rh-logo">▶</div>
       <h1>כניסה לסטודיו</h1>
-      <p>הדביקו את מפתח הגישה שקיבלתם במייל אחרי הרכישה.</p>
+      <p>הדביקו את מפתח הגישה שקיבלתם בדף האישור אחרי הרכישה.</p>
       <input id="rhKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="הדביקו כאן את המפתח">
       <button type="submit" id="rhGo">כניסה ▶</button>
       <div class="rh-err" id="rhErr" role="alert"></div>
-      <small>איפה המפתח? במייל שנשלח אליכם מיד אחרי התשלום (בדקו גם בספאם).</small>
+      <small>איפה המפתח? בדף \"תודה על הרכישה\" שנפתח מיד אחרי התשלום. אם איבדתם אותו, כתבו לנו מהמייל שבו רכשתם.</small>
       <small>עוד לא רכשתם? <a href="index.html#price">לרכישה</a> · עזרה: <a href="mailto:${supportMail}">${supportMail}</a></small>
     </form>`;
     document.body.prepend(g);
     const key = new URLSearchParams(location.search).get('key');
     g.querySelector('form').addEventListener('submit', activate);
-    // קישור מהמייל כולל את המפתח — נכנסים אוטומטית
+    // קישור עם ?key= כולל את המפתח — נכנסים אוטומטית
     if (key) { g.querySelector('#rhKey').value = key; setTimeout(() => g.querySelector('form').requestSubmit(), 0); }
   }
   g.querySelector('#rhErr').textContent = message;
@@ -91,7 +98,7 @@ async function activate(e) {
   const input = document.getElementById('rhKey');
   const btn = document.getElementById('rhGo');
   const key = input.value.trim();
-  if (!key) { lock('הדביקו את המפתח מהמייל'); return; }
+  if (!key) { lock('הדביקו את מפתח הגישה'); return; }
   btn.disabled = true;
   btn.textContent = 'בודקים…';
   try {

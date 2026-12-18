@@ -45,13 +45,14 @@
     <a class="btn accent big" href="studio.html" id="studioLink">▶ כניסה לסטודיו</a>
     <p style="margin:14px 0 0"><a class="btn big" href="strategy.html">📋 השיטה לשבוע של 100 רילסים</a></p>
     <div class="save">שמרו את הקישור לסטודיו במועדפים: <b dir="ltr" id="studioUrl"></b></div>
-    <div class="save">🧾 הקבלה וקישור הגישה נשלחים גם למייל שלכם מ-Gumroad.</div>
+    <div class="save" id="keyBox" hidden>🔑 <b>מפתח הגישה שלכם</b> (שמרו אותו!):<br><b dir="ltr" id="keyVal" style="font-size:20px;letter-spacing:1px"></b><br><button class="btn" id="keyCopy" type="button" style="margin-top:8px">העתקת המפתח</button></div>
+    <div class="save">🧾 הקבלה על התשלום נשלחת אליכם מ-Grow. המפתח מופיע כאן — צלמו מסך או העתיקו אותו.</div>
   </section>
 
   <h2>10 רילסים ראשונים ב-5 דקות</h2>
   <ol class="steps">
     <li><b>פותחים את הסטודיו במחשב, ב-Chrome או Edge</b><span>אפשר גם מהטלפון (Chrome באנדרואיד, Safari ב-iOS 17 ומעלה), אבל מהמחשב מהיר ונוח יותר.</span></li>
-    <li id="stepKey"><b>כניסה — מדביקים את מפתח הרישיון</b><span>המפתח נמצא במייל הקבלה מ-Gumroad (וגם ב-gumroad.com/library). מדביקים אותו פעם אחת — והדפדפן זוכר. מפתח אחד עובד בעד 3 מכשירים.</span></li>
+    <li id="stepKey"><b>כניסה — מדביקים את מפתח הרישיון</b><span>המפתח מופיע בראש הדף הזה (אם הגעתם דרך הכפתור למעלה — הוא כבר ימולא אוטומטית). מדביקים אותו פעם אחת — והדפדפן זוכר. מפתח אחד עובד בעד 3 מכשירים.</span></li>
     <li><b>שלב 1 — עונים על 3 שאלות על הקהל</b><span>למי אתם פונים, מה הם רוצים להשיג ומה מפריע להם. לוחצים "צרו הוקים".</span></li>
     <li><b>שלב 2 — מקבלים 20 הוקים מוכנים</b><span>ההוקים נכנסים ישר לרשימה: לוחצים על הטקסט כדי לערוך, ✕ כדי למחוק, ומורידים ✓ ממה שלא מתאים. יש לכם הוקים משלכם? אפשר להדביק אותם.</span></li>
     <li><b>שלב 3 — מוסיפים 3–5 סרטונים מהגלריה</b><span>קטעים קצרים מהיומיום: קפה, טיול, עבודה, נוף. הסרטונים לא נשלחים לשום שרת.</span></li>
@@ -74,8 +75,17 @@
 </main>
 <script type="module">
   import { SITE } from './js/config.js';
+  const key = (new URLSearchParams(location.search).get('key') || '').trim();
   const url = new URL('studio.html', location.href).href;
   document.getElementById('studioUrl').textContent = url;
+  if (/^[\w-]{6,64}$/.test(key)) {
+    document.getElementById('keyBox').hidden = false;
+    document.getElementById('keyVal').textContent = key;
+    document.getElementById('studioLink').href = 'studio.html?key=' + encodeURIComponent(key);
+    document.getElementById('keyCopy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(key); e.target.textContent = 'הועתק ✓'; } catch { e.target.textContent = 'סמנו והעתיקו ידנית'; }
+    });
+  }
   if (!SITE.licenseGate) document.getElementById('stepKey')?.remove();
   if (SITE.supportContact) {
     const p = document.getElementById('support');

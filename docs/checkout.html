@@ -83,8 +83,12 @@
     $('go').disabled = true;
     $('go').textContent = 'יוצרים עמוד תשלום…';
     try {
-      const res = await fetch(SITE.checkoutUrl, { method: 'POST', body: new URLSearchParams({ fullName: name, phone, email }) });
-      const d = await res.json();
+      let d = null;
+      for (let i = 0; i < 3 && !(d && d.url); i++) {
+        // Make иногда отвечает «Accepted» (не JSON) на первый запрос после паузы: повторяем
+        try { d = await (await fetch(SITE.checkoutUrl, { method: 'POST', body: new URLSearchParams({ fullName: name, phone, email }) })).json(); } catch { d = null; }
+        if (!(d && d.url) && i < 2) await new Promise((r) => setTimeout(r, 1500));
+      }
       if (!d || !d.url || !/^https:\/\//.test(d.url)) throw new Error('bad');
       location.href = d.url;
     } catch {
