@@ -27,10 +27,10 @@
     </div>
   </div>
   <nav class="s-steps" id="steps" aria-label="שלבי העבודה">
-    <button data-step="1"><i>1</i><span>הקהל</span></button>
-    <button data-step="2"><i>2</i><span>הוקים</span></button>
-    <button data-step="3"><i>3</i><span>סרטונים</span></button>
-    <button data-step="4"><i>4</i><span>רילסים</span></button>
+    <span data-step="1"><i>1</i><span>הקהל</span></span>
+    <span data-step="2"><i>2</i><span>הוקים</span></span>
+    <span data-step="3"><i>3</i><span>סרטונים</span></span>
+    <span data-step="4"><i>4</i><span>רילסים</span></span>
   </nav>
   <div class="s-stats">
     <div><b id="stHooks">0</b><span>הוקים</span></div>
@@ -40,96 +40,88 @@
 </header>
 
 <main class="s-main">
-  <!-- המכונה -->
+  <!-- הכול על מסך אחד -->
   <section data-panel="machine" class="s-stage">
     <div class="s-col s-inputs">
-      <div class="s-card s-wiz" id="askPanel" data-only="1">
-        <div class="s-wiz-top"><i class="s-num">1</i> ספרו על הקהל שלכם</div>
-        <p class="s-wiz-sub">3 שאלות קצרות — ומקבלים הוקים מוכנים לרילסים</p>
+      <div class="s-card" id="askPanel">
+        <div class="s-card-head"><div><h2><i class="s-num">1</i> הקהל שלכם</h2><small>3 שאלות קצרות — והוקים מוכנים</small></div></div>
         <form class="s-quick" id="quickBox" autocomplete="off">
-          <label>למי אתם פונים?<input data-q="audience" placeholder="הקהל שלכם, ברבים" required></label>
-          <label>מה הם רוצים להשיג?<input data-q="result" placeholder="מתחיל ב-ל…" required></label>
+          <label>למי אתם פונים?<input data-q="audience" placeholder="הקהל שלכם, ברבים"></label>
+          <label>מה הם רוצים להשיג?<input data-q="result" placeholder="מתחיל ב-ל…"></label>
           <label>מה מפריע להם היום?<input data-q="pain" placeholder="הבעיה במילים שלהם"></label>
-          <button type="submit" class="s-act s-big">✦ הראו לי הוקים</button>
+          <button type="submit" class="s-act s-big" id="quickGo">✦ צרו הוקים</button>
           <button type="button" class="s-link" id="pasteToggle">יש לי הוקים משלי — להדביק</button>
-          <label class="s-link" for="bkLoad">⬆ שחזור מקובץ גיבוי</label>
           <div class="s-paste" id="pasteBox" hidden>
-            <textarea id="quickPaste" rows="5" placeholder="כל הוק בשורה חדשה"></textarea>
-            <button type="button" class="s-act" id="quickPasteAdd">להוסיף ולהמשיך</button>
+            <textarea id="quickPaste" rows="4" placeholder="כל הוק בשורה חדשה"></textarea>
+            <button type="button" class="s-act" id="quickPasteAdd">להוסיף</button>
           </div>
         </form>
       </div>
-      <div class="s-card s-wiz" id="pickPanel" data-only="2">
-        <div class="s-wiz-top"><i class="s-num">2</i> ההוקים שלכם מוכנים</div>
-        <p class="s-wiz-sub">הורידו סימון ממה שלא מתאים · ✎ — עריכה</p>
-        <div class="s-hooks" id="pkList"></div>
-        <button type="button" class="s-act s-big" id="pkAdd">✓ להוסיף ולהמשיך לסרטונים</button>
-        <div class="s-wiz-row">
-          <button type="button" class="s-link" id="pkBack">→ חזרה לשאלות</button>
-          <button type="button" class="s-link" id="pkMore">↻ הוקים אחרים</button>
-        </div>
-      </div>
-      <div class="s-card" id="hooksPanel" data-only="3">
+      <div class="s-card" id="hooksPanel">
         <div class="s-card-head">
-          <div><h2><i class="s-num">2</i> ההוקים שלכם</h2><small>לחיצה — בחירה · ✎ — עריכה</small></div>
+          <div><h2><i class="s-num">2</i> ההוקים שלכם</h2><small>✓ לבחירה · לחיצה על הטקסט — עריכה · ✕ — מחיקה</small></div>
           <span class="s-count" id="hooksSel">0</span>
         </div>
         <div class="s-hooks" id="hookPick"></div>
         <div class="s-card-foot">
-          <button class="s-link" id="hooksAll">הכול</button>
-          <button class="s-link" id="hooksNone">ניקוי</button>
-          <button class="s-link" id="quickMore">✦ עוד הוקים</button>
-          <span class="s-total"><span id="hooksTotal">0</span> בספרייה</span>
+          <button class="s-link" id="hooksAll">סמן הכול</button>
+          <button class="s-link" id="hooksNone">בטל סימון</button>
+          <button class="s-link" id="bkSave" title="שומר קובץ עם ההוקים, הכיתובים והעיצוב">⬇ גיבוי</button>
+          <label class="s-link" title="שחזור מקובץ גיבוי">⬆ שחזור<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
+          <button class="s-link s-danger" id="hooksClear">מחיקת הכול</button>
+          <span class="s-total"><span id="hooksTotal">0</span> בסך הכול</span>
         </div>
       </div>
-      <div class="s-card" id="clipsPanel" data-only="3">
+    </div>
+
+    <div class="s-col s-mid">
+      <div class="s-card" id="clipsPanel">
         <div class="s-card-head">
-          <div><h2><i class="s-num">3</i> סרטונים מהגלריה</h2><small>קטעים קצרים · רגעים מהיומיום</small></div>
+          <div><h2><i class="s-num">3</i> הסרטונים שלכם</h2><small>קטעים קצרים מהגלריה · לא נשלחים לשום שרת</small></div>
           <span class="s-count" id="clipsSel">0</span>
         </div>
         <label class="drop s-drop" id="drop">
           <input type="file" id="fileInput" class="file-cover" accept="video/*" multiple aria-label="בחירת סרטונים">
-          <b>+ הוספת סרטונים מהגלריה</b><span>או גררו לכאן · הם לא נשלחים לשום שרת</span>
+          <b>+ הוספת סרטונים מהגלריה</b><span>או גררו לכאן</span>
           <div class="upbar" id="upbar" hidden><i></i><em></em></div>
         </label>
         <div class="s-clips" id="clipPick"></div>
         <div class="s-card-foot">
-          <button class="s-link" id="clipsAll">הכול</button>
-          <button class="s-link" id="clipsNone">ניקוי</button>
-          <span class="s-total"><span id="clipsTotal">0</span> בספרייה</span>
+          <button class="s-link" id="clipsAll">סמן הכול</button>
+          <button class="s-link" id="clipsNone">בטל סימון</button>
+          <span class="s-total"><span id="clipsTotal">0</span> בסך הכול</span>
         </div>
       </div>
-    </div>
 
-    <div class="s-col s-center" data-only="3">
-      <button class="s-start" id="launch">
-        <span class="s-start-fill" id="mBarWrap" hidden><i id="mBar"></i></span>
-        <span class="s-start-label">התחלת יצירה ▶</span>
-      </button>
-      <div class="m-wrap" id="machine">
-        <div class="m-belt in" aria-hidden="true"><span></span></div>
-        <div class="m-belt out" aria-hidden="true"><span></span></div>
-        <div class="m-ear m-ear-r" aria-hidden="true"></div>
-        <div class="m-ear m-ear-l" aria-hidden="true"></div>
-        <div class="m-phone" id="mPhone">
-          <div class="m-badge">הוק + סרטון</div>
-          <div class="m-screen">
-            <video id="pvVideo" muted loop playsinline preload="metadata"></video>
-            <canvas id="pvText"></canvas>
-            <div class="m-empty" id="pvEmpty"><b>✦</b><span>תצוגה מקדימה</span><small>הוסיפו הוק וסרטון — וכאן תראו איך הרילס ייראה</small></div>
+      <div class="s-center">
+        <button class="s-start" id="launch">
+          <span class="s-start-fill" id="mBarWrap" hidden><i id="mBar"></i></span>
+          <span class="s-start-label">התחלת יצירה ▶</span>
+        </button>
+        <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
+        <div class="m-hint" id="launchHint" aria-live="polite"></div>
+        <div class="m-wrap" id="machine">
+          <div class="m-belt in" aria-hidden="true"><span></span></div>
+          <div class="m-belt out" aria-hidden="true"><span></span></div>
+          <div class="m-ear m-ear-r" aria-hidden="true"></div>
+          <div class="m-ear m-ear-l" aria-hidden="true"></div>
+          <div class="m-phone" id="mPhone">
+            <div class="m-badge">הוק + סרטון</div>
+            <div class="m-screen">
+              <video id="pvVideo" muted loop playsinline preload="metadata"></video>
+              <canvas id="pvText"></canvas>
+              <div class="m-empty" id="pvEmpty"><b>✦</b><span>תצוגה מקדימה</span><small>הוסיפו הוק וסרטון — וכאן תראו איך הרילס ייראה</small></div>
+            </div>
+            <div class="m-play"><span class="m-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pvLabel">תצוגה מקדימה</span></div>
           </div>
-          <div class="m-play"><span class="m-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="pvLabel">תצוגה מקדימה</span></div>
+          <i class="m-spark s1"></i><i class="m-spark s2"></i><i class="m-spark s3"></i>
         </div>
-        <i class="m-spark s1"></i><i class="m-spark s2"></i><i class="m-spark s3"></i>
+        <div class="m-status" id="mStatus">מוכנה לעבודה</div>
+        <div class="m-stats" id="mStats" hidden><div><small>זמן</small><b id="msTime">0:00</b></div><div><small>מוכנים</small><b class="hl" id="msDone">0</b></div><div><small>נשארו</small><b id="msLeft">0</b></div></div>
       </div>
-      <div class="m-status" id="mStatus">מוכנה לעבודה</div>
-      <div class="m-stats" id="mStats" hidden><div><small>זמן</small><b id="msTime">0:00</b></div><div><small>מוכנים</small><b class="hl" id="msDone">0</b></div><div><small>נשארו</small><b id="msLeft">0</b></div></div>
-      <div class="m-sub">הוק + סרטון נכנסים מימין · רילס מוכן יוצא משמאל</div>
-      <div class="m-formula"><b id="fHooks">0</b> הוקים <i id="fOp">×</i> <b id="fClips">0</b> סרטונים <i>=</i> <b class="hl" id="fTotal">0</b> רילסים</div>
-      <div class="m-hint" id="launchHint" aria-live="polite"></div>
     </div>
 
-    <div class="s-col s-out" data-only="3">
+    <div class="s-col s-out">
       <div class="s-card s-finished">
         <div class="s-card-head">
           <div><h2><i class="s-num">4</i> רילסים מוכנים</h2><small>לחיצה על רילס — צפייה והורדה</small></div>
@@ -138,12 +130,34 @@
         <div class="s-reels" id="reels"></div>
         <div class="s-empty" id="resEmpty">כאן יופיעו הרילסים המוכנים</div>
         <button class="s-dl" id="dlAll" hidden>⬇ להוריד את כל הרילסים (ZIP)</button>
-        <div class="s-card-foot s-note">פחות עבודה שחורה. יותר תוכן.</div>
+        <details class="s-pub" id="pubBox">
+          <summary>📸 פרסום ישיר לאינסטגרם</summary>
+          <div id="pubConnect">
+            <p class="s-pub-help">חיבור חד-פעמי דרך Zernio: נרשמים ב-zernio.com, יוצרים מפתח API (<b>API keys → Create</b>) ומדביקים כאן. המפתח נשמר רק בדפדפן שלכם.</p>
+            <input id="zKey" type="password" placeholder="sk_…" autocomplete="off" spellcheck="false" aria-label="מפתח API של Zernio">
+            <button class="s-act" id="zKeyGo">חיבור</button>
+          </div>
+          <div id="pubReady" hidden>
+            <label class="s-pub-l">חשבון Instagram<select id="pubAcct"></select></label>
+            <div class="s-pub-row"><button class="s-link" id="pubConn">➕ חיבור חשבון Instagram</button><button class="s-link" id="pubRefresh">↻ רענון</button><button class="s-link s-danger" id="pubOut">ניתוק</button></div>
+            <label class="s-pub-l">איך לפרסם?<select id="pubMode"><option value="trial" selected>🎯 Trial — ניסיון לאנשים שלא עוקבים</option><option value="regular">📸 רגיל — לעוקבים ולפרופיל</option></select></label>
+            <p class="s-pub-help">Trial זמין לחשבון מקצועי ציבורי עם 200 עוקבים ומעלה. מתחת לזה בחרו "רגיל" — הרילסים יעלו כרגיל לעוקבים.</p>
+            <div class="s-pub-sched">
+              <label class="s-pub-l">התחלה<input type="datetime-local" id="pubStart"></label>
+              <label class="s-pub-l">רילס כל<select id="pubGap"><option value="3">3 שעות</option><option value="6" selected>6 שעות</option><option value="12">12 שעות</option><option value="24">יום</option></select></label>
+            </div>
+            <button class="s-act" id="pubAll">📸 תזמון כל הרילסים המוכנים</button>
+            <div class="s-pub-status" id="pubStatus" aria-live="polite"></div>
+            <p class="s-pub-help">רילס בודד אפשר לפרסם מיד: לחצו עליו ובחרו "פרסום עכשיו".</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <section data-panel="hooks" data-only="3">
+  <details class="s-more" id="moreTools">
+    <summary>עוד כלים: מחולל לפי נוסחאות, סוכן AI, כיתובים, סגנון מצילום מסך</summary>
+  <section data-panel="hooks">
     <h2 class="s-sec-title"><span>✎</span><div>הוקים וכיתובים<br><small>מחולל לפי נוסחאות, סוכן AI והספרייה שלכם</small></div></h2>
     <div class="two-col">
       <div class="panel">
@@ -182,9 +196,6 @@
         <div class="panel-head">
           <div><h2>ההוקים שלי</h2><div class="hint" id="myHooksCount"></div></div>
           <div class="head-actions">
-            <button class="link" id="bkSave" title="שומר קובץ עם ההוקים, הכיתובים והעיצוב">⬇ גיבוי</button>
-            <label class="link" title="שחזור מקובץ גיבוי">⬆ שחזור<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
-            <button class="link danger" id="hooksClear">מחיקת הכול</button>
           </div>
         </div>
         <textarea id="bulkHooks" rows="4" placeholder="הדביקו הוקים משלכם — כל הוק בשורה חדשה"></textarea>
@@ -206,7 +217,7 @@
   </section>
 
   <!-- השראה -->
-  <section data-panel="inspo" data-only="3">
+  <section data-panel="inspo">
     <h2 class="s-sec-title"><span>✧</span><div>השראה וסגנון טקסט<br><small>עיצוב כמו ברילס שאהבתם</small></div></h2>
     <div class="inspo-grid">
       <div class="s-card">
@@ -265,14 +276,15 @@
       </div>
     </div>
   </section>
+  </details>
 </main>
 
-<footer class="s-toolbar" id="toolbar" data-only="3">
+<footer class="s-toolbar" id="toolbar">
   <button class="s-pill primary" id="tbRun">⚡ הפעלה</button>
   <button class="s-pill" id="tbStop" hidden>⏸ עצירה</button>
   <button class="s-pill" id="tbSound">🔊 סאונד: פועל</button>
   <button class="s-pill" id="tbStyle">✦ עיצוב הטקסט</button>
-  <button class="s-pill" data-goto="hooks">✎ עריכת הוקים</button>
+  <button class="s-pill" data-goto="hooks">✎ עוד כלים</button>
   <button class="s-pill" id="zipBtn" hidden>⬇ להוריד הכול</button>
   <button class="s-pill" id="clearRes" hidden>↺ ניקוי תוצאות</button>
   <button class="s-pill" id="tbFull">⛶ מסך מלא</button>
