@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F4FF">
+<title>שנה משלי 2027 · בקרוב</title>
+<meta name="description" content="פלאנר דיגיטלי בעברית לכל 2027: יומן, מטרות, הרגלים ולוח חלומות. נרשמים לרשימת ההמתנה ונכנסים ראשונים.">
+<meta property="og:title" content="שנה משלי 2027 · בקרוב">
+<meta property="og:description" content="כל 2027 שלכם, בעמוד אחד רגוע. נרשמים לרשימת ההמתנה ונכנסים ראשונים.">
+<meta property="og:locale" content="he_IL">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%236447C4'/></svg>">
+<link rel="preload" href="assets/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // הפתיח מוצג פעם אחת בכל ביקור
+  try { document.documentElement.classList.add(sessionStorage.getItem('seen-loader') ? 'seen' : 'loading'); }
+  catch (e) { document.documentElement.classList.add('seen'); }
+</script>
+</head>
+<body>
+<div class="loader" id="loader">
+  <div class="stage" aria-hidden="true">
+    <div class="walker"><i class="shadow"></i><img id="girl-walk" src="assets/girl-walk.webp" alt=""></div>
+    <div class="holder"><img id="girl-sheet" src="assets/girl-sheet.webp" alt=""></div>
+    <div class="cloth"></div>
+  </div>
+  <p class="loader-text" role="status">מכינים את 2027<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+  <button class="loader-skip" id="loader-skip" type="button">דילוג</button>
+</div>
+
+<header><span class="tag">בקרוב · 2027</span></header>
+
+<main>
+  <div class="buddies" aria-hidden="true">
+    <img src="assets/buddy-a.webp" alt="" width="56" height="56"><img src="assets/buddy-b.webp" alt="" width="56" height="56">
+  </div>
+  <h1>כל <em>2027</em> שלכם, בעמוד אחד רגוע.</h1>
+  <p class="lede">פלאנר דיגיטלי יפה בעברית לימים, להרגלים, ליומן ולמטרות, בטלפון ובמחשב. נרשמים לרשימת ההמתנה ונכנסים ראשונים.</p>
+
+  <div class="options">
+    <section class="opt opt-a" aria-labelledby="a-h">
+      <p class="opt-k">אפשרות א׳</p>
+      <h2 id="a-h">נרשמים לרשימה ומשתמשים בפלאנר</h2>
+      <p class="opt-sub"><b>ההרשמה חינם.</b> בהשקה הפלאנר יעלה <b>₪79</b>, בתשלום אחד.</p>
+      <form id="waitlist" name="waitlist-2027" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
+        <input type="hidden" name="form-name" value="waitlist-2027">
+        <label class="fld" id="f-email">
+          <span>אימייל</span>
+          <input id="email" type="email" name="email" dir="ltr" placeholder="you@email.com" autocomplete="email" inputmode="email" maxlength="120" required>
+        </label>
+        <div class="fld" id="f-country">
+          <label for="country"><span>מדינה</span></label>
+          <input id="country" name="country" placeholder="מקלידים כדי לחפש" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="countries" aria-autocomplete="list" required>
+          <ul class="list" id="countries" role="listbox" aria-label="מדינות" hidden></ul>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit" id="go">להצטרף לרשימה</button>
+      </form>
+      <div class="done" role="status"><i aria-hidden="true">✓</i><span>אתם ברשימה. נשלח מייל כשנפתח.</span></div>
+      <p class="note" id="note" aria-live="polite">בלי ספאם. מייל אחד כשהפלאנר ייפתח.</p>
+    </section>
+
+    <section class="opt opt-b" aria-labelledby="b-h">
+      <p class="opt-k">אפשרות ב׳</p>
+      <h2 id="b-h">לוקחים רישיון עסקי ועובדים עם לקוחות</h2>
+      <p class="opt-sub">למאמנים, מטפלים ויוצרי תוכן. הפלאנר המלא, 16 דפים להדפסה וערכת שיווק, ב-₪199 בתשלום אחד.</p>
+      <ul class="ticks"><li>שימוש בסדנאות</li><li>ערכת שיווק</li><li>קישור שותפים 40%</li></ul>
+      <div class="timer">
+        <span class="timer-label" id="timer-label">2027 מתחילה בעוד</span>
+        <span class="timer-clock" id="timer-clock" role="timer" dir="ltr">00:00:00</span>
+      </div>
+      <a class="gumroad-button dl" id="biz-link" href="https://vikadub.gumroad.com/l/shana2027biz">לרכישת הרישיון</a>
+    </section>
+  </div>
+
+  <div class="week" aria-hidden="true">
+    <div>א׳<b>03</b></div><div>ב׳<b>04</b></div><div>ג׳<b>05</b></div><div>ד׳<b>06</b></div><div>ה׳<b>07</b></div><div>ו׳<b>08</b></div><div>שבת<b>09</b></div>
+  </div>
+  <ul class="features" aria-label="מה יש בפנים">
+    <li>המשימות של היום</li><li>יומן שבועי</li><li>מעקב הרגלים</li><li>מטרות וצעדים</li><li>לוח חלומות</li><li>גלגל איזון</li><li>צנצנת ניצחונות</li>
+  </ul>
+</main>
+
+<footer>
+  <span>נוצר למי שאוהבים לתכנן יפה.</span>
+  <button type="button" id="privacy-open">פרטיות</button>
+</footer>
+
+<dialog id="privacy" aria-labelledby="p-h">
+  <h2 id="p-h">פרטיות</h2>
+  <p>בהרשמה נשמרים האימייל והמדינה שלכם, במערכת הטפסים של Netlify שמארחת את האתר. נשתמש בהם רק כדי לעדכן שהפלאנר נפתח.</p>
+  <p>רוצים לעיין בפרטים או למחוק אותם? כתבו לנו באינסטגרם: <a href="https://www.instagram.com/vika_ai.digital/" dir="ltr">@vika_ai.digital</a></p>
+  <p>הרכישה עצמה מתבצעת ב-Gumroad, לפי מדיניות הפרטיות שלהם.</p>
+  <form method="dialog"><button class="btn">סגירה</button></form>
+</dialog>
+
+<script src="app.js"></script>
+<script src="https://gumroad.com/js/gumroad.js" async></script>
+</body>
+</html>
