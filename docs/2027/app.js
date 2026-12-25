@@ -1,6 +1,7 @@
 (() => {
   // ===== הגדרות =====
   const YEAR_START = Date.parse('2027-01-01T00:00:00+02:00'); // הטיימר סופר לתאריך אמיתי
+  const WAITLIST_URL = ''; // כתובת ה-webhook ‏waitlist-2027 ב-Make
   const JOINED_KEY = 'waitlist-2027:joined';
 
   const $ = (id) => document.getElementById(id);
@@ -133,18 +134,20 @@
     e.preventDefault();
     email.value = email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value)) return fail('האימייל לא נראה תקין. נסו משהו כמו name@example.com', email);
+    if (form.website.value) return; // בוט
     const country = exact(typed());
     if (!country) return fail('בחרו מדינה מהרשימה.', input);
     input.value = country.name;
     go.disabled = true;
     go.textContent = 'רגע…';
     try {
-      const r = await fetch(location.pathname, {
+      if (!WAITLIST_URL) throw new Error('no webhook');
+      const r = await fetch(WAITLIST_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form)).toString(),
+        body: new URLSearchParams({ email: email.value, country: country.name }),
       });
-      if (!r.ok) throw new Error(r.status);
+      // Make מחזיר ok רק אחרי שהשורה נשמרה בגיליון
+      if (!r.ok || !(await r.json()).ok) throw new Error('not saved');
       store.set(JOINED_KEY, '1');
       note.textContent = 'נתראה ב-2027.';
       document.body.classList.add('is-done');
